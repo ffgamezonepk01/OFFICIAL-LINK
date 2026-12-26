@@ -28,7 +28,7 @@
             background: var(--bg); 
             color: #fff; 
             font-family: 'Segoe UI', sans-serif; 
-            padding: 70px 15px 80px 15px; 
+            padding: 70px 12px 80px 12px; 
             margin: 0; 
         }
 
@@ -61,11 +61,11 @@
         /* --- DESIGNED LOGO SECTION --- */
         .logo-stats-container {
             text-align: center;
-            margin-bottom: 25px;
-            padding: 10px 0;
+            margin-bottom: 16px;
+            padding: 6px 0;
         }
         .bouncing-logo {
-            font-size: 50px;
+            font-size: 44px;
             color: var(--accent);
             display: inline-block;
             animation: bounce 2s infinite;
@@ -73,16 +73,16 @@
         }
         @keyframes bounce {
             0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
-            40% {transform: translateY(-20px);}
-            60% {transform: translateY(-10px);}
+            40% {transform: translateY(-16px);}
+            60% {transform: translateY(-8px);}
         }
 
         .logo-text {
             font-weight: 900;
-            font-size: 26px;
-            letter-spacing: 4px;
+            font-size: 22px;
+            letter-spacing: 3px;
             text-transform: uppercase;
-            margin-top: 8px;
+            margin-top: 6px;
             display: block;
             background: linear-gradient(180deg, #ffffff 0%, #ffcc00 100%);
             -webkit-background-clip: text;
@@ -94,7 +94,7 @@
         .logo-text::after {
             content: '';
             display: block;
-            width: 50px;
+            width: 45px;
             height: 2px;
             background: var(--accent);
             margin: 5px auto 0;
@@ -105,76 +105,134 @@
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 10px;
-            margin-top: 20px;
+            gap: 8px;
+            margin-top: 14px;
         }
         .stat-card {
             background: var(--card);
             border: 1px solid #333;
-            padding: 12px 5px;
-            border-radius: 15px;
+            padding: 9px 4px;
+            border-radius: 12px;
             text-align: center;
         }
         .stat-card span { display: block; }
-        .stat-val { font-size: 18px; font-weight: 900; color: var(--accent); }
-        .stat-label { font-size: 9px; color: #888; text-transform: uppercase; font-weight: bold; margin-top: 4px; }
+        .stat-val { font-size: 16px; font-weight: 900; color: var(--accent); }
+        .stat-label { font-size: 8px; color: #888; text-transform: uppercase; font-weight: bold; margin-top: 2px; }
 
-        /* --- TOURNAMENT CARDS --- */
-        #tournamentList { display: flex; flex-direction: column; gap: 20px; }
-        .t-card { background: var(--card); border-radius: 25px; border: 1px solid #333; padding: 20px; position: relative; overflow: hidden; box-shadow: 0 15px 35px rgba(0,0,0,0.6); }
+        /* --- INDEX JASI SINGLE-LINE FILTER BAR --- */
+        .tournament-filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+            scrollbar-width: none;
+        }
+        .tournament-filter-bar::-webkit-scrollbar {
+            display: none;
+        }
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #1C1C3A;
+            color: #A0A0B8;
+            border: 1px solid #2a2a4a;
+            border-radius: 50px;
+            padding: 6px 12px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .filter-pill.active {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+            font-weight: 900;
+        }
+
+        /* --- COMPACT TOURNAMENT CARDS --- */
+        #tournamentList { display: flex; flex-direction: column; gap: 12px; }
+        .t-card { background: var(--card); border-radius: 18px; border: 1px solid #333; padding: 13px 14px; position: relative; overflow: hidden; box-shadow: 0 10px 24px rgba(0,0,0,0.55); }
         .special-match { border: 1.5px solid var(--special) !important; }
         .local-match { border: 1.5px solid var(--local) !important; }
 
-        .tourney-id-tag { position: absolute; top: 0; left: 0; background: var(--accent); color: #000; padding: 5px 20px; font-weight: 900; font-size: 12px; border-bottom-right-radius: 20px; text-transform: uppercase; z-index: 5; }
+        .tourney-id-tag { position: absolute; top: 0; left: 0; background: var(--accent); color: #000; padding: 3px 12px; font-weight: 900; font-size: 10px; border-bottom-right-radius: 14px; text-transform: uppercase; z-index: 5; }
         .special-id-tag { background: var(--special) !important; color: #fff !important; }
         .local-id-tag { background: var(--local) !important; color: #fff !important; }
         
         .t-tagline { 
-            font-size: 13px; color: #bbb; font-weight: 600; text-align: center; 
-            margin-bottom: 15px; display: block; line-height: 1.4; padding: 0 10px;
+            font-size: 11px; color: #bbb; font-weight: 600; text-align: center; 
+            margin-bottom: 10px; display: block; line-height: 1.3; padding: 0 6px;
         }
 
-        .t-title { color: #fff; font-size: 1.3rem; font-weight: 900; margin: 25px 0 5px 0; text-align: center; text-transform: uppercase; letter-spacing: 1px; }
+        .t-title { color: #fff; font-size: 1.05rem; font-weight: 900; margin: 14px 0 3px 0; text-align: center; text-transform: uppercase; letter-spacing: 0.6px; }
         
         .prize-label {
-            font-size: 10px; font-weight: 900; text-transform: uppercase;
-            color: var(--accent); text-align: center; margin-bottom: 8px;
-            display: flex; align-items: center; justify-content: center; gap: 6px;
+            font-size: 9px; font-weight: 900; text-transform: uppercase;
+            color: var(--accent); text-align: center; margin-bottom: 6px;
+            display: flex; align-items: center; justify-content: center; gap: 5px;
         }
         .special-match .prize-label { color: var(--special); }
         .local-match .prize-label { color: var(--local); }
 
-        .prize-container { display: flex; gap: 6px; margin-bottom: 12px; justify-content: center; flex-wrap: wrap; }
-        .prize-mini-box { background: #111; border: 1px solid #333; border-radius: 10px; padding: 6px 4px; text-align: center; flex: 1; min-width: 70px; }
-        .prize-mini-box i { font-size: 16px; display: block; margin-bottom: 2px; }
+        .prize-container { display: flex; gap: 5px; margin-bottom: 10px; justify-content: center; flex-wrap: wrap; }
+        .prize-mini-box { background: #111; border: 1px solid #333; border-radius: 8px; padding: 5px 4px; text-align: center; flex: 1 1 68px; min-width: 64px; }
+        .prize-mini-box i { font-size: 13px; display: block; margin-bottom: 1px; }
         
-        .prize-mini-box span { font-size: 10px; font-weight: 900; color: #fff; display: block; }
+        .prize-mini-box span { font-size: 9px; font-weight: 900; color: #fff; display: block; }
         .prize-mini-box .rank-tag { font-size: 7px; color: #888; text-transform: uppercase; font-weight: bold; }
 
-        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 10px; margin-bottom: 18px; }
-        .info-item { background: #222; padding: 10px 5px; border-radius: 12px; text-align: center; border: 1px solid #333; }
-        .info-label { font-size: 9px; color: #aaa; text-transform: uppercase; display: block; margin-bottom: 4px; font-weight: bold; }
-        .info-value { font-size: 11px; font-weight: 900; color: var(--accent); text-transform: uppercase; }
+        .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 6px; margin-bottom: 10px; }
+        .info-item { background: #222; padding: 7px 4px; border-radius: 9px; text-align: center; border: 1px solid #333; }
+        .info-label { font-size: 8px; color: #aaa; text-transform: uppercase; display: block; margin-bottom: 2px; font-weight: bold; }
+        .info-value { font-size: 10px; font-weight: 900; color: var(--accent); text-transform: uppercase; }
 
-        .slot-section { background: rgba(255,255,255,0.03); padding: 12px; border-radius: 15px; margin-bottom: 15px; border: 1px solid #333; }
-        .slot-header { display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 8px; font-weight: 900; text-transform: uppercase; }
-        .slot-bar-bg { background: #000; height: 8px; border-radius: 10px; width: 100%; overflow: hidden; }
-        .slot-bar-fill { height: 100%; width: 0%; transition: 1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        /* --- SNAKE ANIMATED LIVE SLOTS BAR --- */
+        .slot-section { background: rgba(255,255,255,0.03); padding: 8px 10px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #333; }
+        .slot-header { display: flex; justify-content: space-between; font-size: 10px; margin-bottom: 6px; font-weight: 900; text-transform: uppercase; }
+        .slot-bar-bg { background: #090909; height: 9px; border-radius: 999px; width: 100%; overflow: hidden; position: relative; border: 1px solid #262626; }
+        .slot-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            position: relative;
+            overflow: hidden;
+            transition: width 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .slot-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -45%;
+            width: 45%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.25), transparent);
+            animation: snakeSweep 1.6s linear infinite;
+        }
+        @keyframes snakeSweep {
+            0% { left: -45%; }
+            100% { left: 115%; }
+        }
 
-        .time-row { display: flex; align-items: center; justify-content: center; gap: 10px; color: #ccc; font-size: 12px; font-weight: 700; margin-bottom: 18px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 50px; }
+        .time-row { display: flex; align-items: center; justify-content: center; gap: 7px; color: #ccc; font-size: 11px; font-weight: 700; margin-bottom: 10px; background: rgba(0,0,0,0.3); padding: 6px 10px; border-radius: 50px; }
         
-        .btn-join { width: 100%; background: var(--accent); color: #000; border: none; padding: 16px; border-radius: 15px; font-weight: 900; cursor: pointer; text-transform: uppercase; font-size: 14px; transition: 0.3s; }
+        .btn-join { width: 100%; background: var(--accent); color: #000; border: none; padding: 11px; border-radius: 12px; font-weight: 900; cursor: pointer; text-transform: uppercase; font-size: 12px; transition: 0.25s; }
         .btn-joined { background: var(--success) !important; color: white !important; }
 
-        .room-info-box { background: #0a0a0a; border: 1.5px dashed var(--accent); border-radius: 15px; padding: 18px; margin-top: 15px; display: none; }
-        .room-notice { color: #fff; font-size: 13px; font-weight: 800; text-align: center; margin-bottom: 10px; text-transform: uppercase; line-height: 1.4; }
-        .thanks-box { text-align: center; padding: 10px; color: #fff; font-size: 22px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px; }
-        .thanks-box i { color: #ff4d4d; font-size: 24px; animation: heartbeat 1.5s infinite; }
+        .room-info-box { background: #0a0a0a; border: 1.5px dashed var(--accent); border-radius: 12px; padding: 12px; margin-top: 10px; display: none; }
+        .room-notice { color: #fff; font-size: 11px; font-weight: 800; text-align: center; margin-bottom: 8px; text-transform: uppercase; line-height: 1.35; }
+        .thanks-box { text-align: center; padding: 8px; color: #fff; font-size: 18px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .thanks-box i { color: #ff4d4d; font-size: 20px; animation: heartbeat 1.5s infinite; }
         @keyframes heartbeat { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
 
-        .room-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 14px; border-bottom: 1px solid #222; }
+        .room-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 12px; border-bottom: 1px solid #222; }
         .room-row span:last-child { color: var(--accent); font-weight: 900; }
-        .done-btn { width: 100%; margin-top: 15px; padding: 12px; border-radius: 12px; border: 1px solid #333; background: #222; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; text-transform: uppercase; }
+        .done-btn { width: 100%; margin-top: 10px; padding: 9px; border-radius: 10px; border: 1px solid #333; background: #222; color: #fff; font-size: 11px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; text-transform: uppercase; }
 
         .bottom-nav { position: fixed; bottom: 15px; left: 15px; right: 15px; background: #1a1a1a; display: flex; justify-content: space-around; align-items: center; padding: 10px 5px; border-radius: 40px; border: 1px solid #333; z-index: 1000; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
         .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none !important; color: #888; flex: 1; }
@@ -191,21 +249,21 @@
         .no-tournaments-box {
             background: var(--card);
             border: 1.5px dashed #333;
-            border-radius: 25px;
-            padding: 50px 20px;
+            border-radius: 20px;
+            padding: 36px 16px;
             text-align: center;
-            margin-top: 15px;
-            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            margin-top: 10px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.4);
         }
         .no-tournaments-box i {
-            font-size: 75px;
+            font-size: 56px;
             color: #444;
             display: block;
-            margin-bottom: 20px;
+            margin-bottom: 14px;
             filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.02));
         }
         .no-tournaments-box p {
-            font-size: 18px;
+            font-size: 15px;
             font-weight: 900;
             color: #888;
             letter-spacing: 1px;
@@ -249,11 +307,22 @@
                 <span id="fullMatches" class="stat-val">0</span>
                 <span class="stat-label">Full</span>
             </div>
-            <div class="stat-card" style="grid-column: span 3; margin-top: 6px;">
-                <span id="liveJoinedCount" class="stat-val">0</span>
-                <span class="stat-label">Live Joined</span>
-            </div>
         </div>
+    </div>
+
+    <div class="tournament-filter-bar">
+        <button type="button" class="filter-pill active" onclick="setModeFilter('all', this)">
+            <i class="fa-solid fa-border-all"></i> All
+        </button>
+        <button type="button" class="filter-pill" onclick="setModeFilter('battle_royale', this)">
+            <i class="fa-solid fa-parachute-box"></i> Battle Royale
+        </button>
+        <button type="button" class="filter-pill" onclick="setModeFilter('clash_squad', this)">
+            <i class="fa-solid fa-crosshairs"></i> Clash Squad
+        </button>
+        <button type="button" class="filter-pill" onclick="setModeFilter('lone_wolf', this)">
+            <i class="fa-solid fa-user-ninja"></i> Lone Wolf
+        </button>
     </div>
 
     <div id="tournamentList">
@@ -308,6 +377,7 @@
         let currentUserId = null;
         let userWallet = 0;
         let allRegistrations = [];
+        let currentModeFilter = 'all';
 
         firebase.auth().onAuthStateChanged(user => {
             if (user) {
@@ -342,6 +412,13 @@
             });
         }
 
+        function setModeFilter(mode, el) {
+            currentModeFilter = mode;
+            document.querySelectorAll('.filter-pill').forEach(pill => pill.classList.remove('active'));
+            if (el) el.classList.add('active');
+            renderUI();
+        }
+
         function startListeners() {
             db.ref('registrations').on('value', snap => {
                 allRegistrations = [];
@@ -364,13 +441,11 @@
             let tTotal = 0;
             let tJoined = 0;
             let tFull = 0;
-            let liveJoinedActiveCount = 0;
 
             if (!window.tournamentsSnap.exists() || window.tournamentsSnap.numChildren() === 0) {
                 document.getElementById('totalMatches').innerText = "0";
                 document.getElementById('joinedMatches').innerText = "0";
                 document.getElementById('fullMatches').innerText = "0";
-                document.getElementById('liveJoinedCount').innerText = "0";
                 
                 listDiv.innerHTML = `
                     <div class="no-tournaments-box">
@@ -380,33 +455,46 @@
                 return;
             }
 
-            // Convert tournaments snapshot to an array for sorting
             let tournamentsArray = [];
             window.tournamentsSnap.forEach((child) => {
                 tournamentsArray.push({ key: child.key, val: child.val() });
             });
 
-            // Calculate total joined count across all registrations (historical total joined)
             if(currentUserId) {
                 tJoined = allRegistrations.filter(r => r.uid === currentUserId).length;
             }
             document.getElementById('joinedMatches').innerText = tJoined;
 
-            // Calculate live joined count for currently existing tournaments that the user joined
-            if(currentUserId) {
-                liveJoinedActiveCount = allRegistrations.filter(r => {
-                    if (r.uid !== currentUserId) return false;
-                    return tournamentsArray.some(t => t.val.id === r.matchId);
-                }).length;
-            }
-            document.getElementById('liveJoinedCount').innerText = liveJoinedActiveCount;
+            const filteredTournaments = tournamentsArray.filter(item => {
+                if (currentModeFilter === 'all') return true;
+                const t = item.val || {};
+                const modeType = String(t.type || '').toLowerCase();
+                const matchTitle = String(t.title || '').toLowerCase();
 
-            // Sort tournaments: 
-            // 1. Joined & Full matches come first at the very top.
-            // 2. Then regular joined matches.
-            // 3. Then normal/unjoined available matches.
-            // 4. Finally, full matches that are NOT joined go to the very bottom.
-            tournamentsArray.sort((a, b) => {
+                if (currentModeFilter === 'battle_royale') {
+                    return modeType.includes('battle royale') || matchTitle.includes('battle royale') || modeType.includes('battle royal') || matchTitle.includes('battle royal') || modeType.includes('br');
+                }
+                if (currentModeFilter === 'clash_squad') {
+                    return modeType.includes('clash squad') || matchTitle.includes('clash squad') || modeType.includes('cs');
+                }
+                if (currentModeFilter === 'lone_wolf') {
+                    return modeType.includes('lone wolf') || matchTitle.includes('lone wolf') || modeType.includes('lon wolf') || matchTitle.includes('lon wolf') || modeType.includes('lw');
+                }
+                return true;
+            });
+
+            if (filteredTournaments.length === 0) {
+                document.getElementById('totalMatches').innerText = "0";
+                document.getElementById('fullMatches').innerText = "0";
+                listDiv.innerHTML = `
+                    <div class="no-tournaments-box">
+                        <i class="bi bi-trophy"></i>
+                        <p>No Tournaments Available</p>
+                    </div>`;
+                return;
+            }
+
+            filteredTournaments.sort((a, b) => {
                 const joinedCountA = allRegistrations.filter(r => r.matchId === a.val.id).length;
                 const totalSlotsA = parseInt(a.val.totalSlots) || 48;
                 const isFullA = joinedCountA >= totalSlotsA;
@@ -417,23 +505,20 @@
                 const isFullB = joinedCountB >= totalSlotsB;
                 const isJoinedB = allRegistrations.some(r => r.matchId === b.val.id && r.uid === currentUserId);
 
-                // Priority 1: Joined & Full (Topmost)
                 const priorityA1 = (isJoinedA && isFullA) ? 1 : 0;
                 const priorityB1 = (isJoinedB && isFullB) ? 1 : 0;
                 if (priorityA1 !== priorityB1) return priorityB1 - priorityA1;
 
-                // Priority 2: Joined (Active/Non-full)
                 if (isJoinedA && !isJoinedB) return -1;
                 if (!isJoinedA && isJoinedB) return 1;
 
-                // Priority 3: Full matches go to the very bottom
                 if (isFullA && !isFullB) return 1;
                 if (!isFullA && isFullB) return -1;
 
                 return 0;
             });
 
-            tournamentsArray.forEach((item) => {
+            filteredTournaments.forEach((item) => {
                 const t = item.val;
                 tTotal++;
 

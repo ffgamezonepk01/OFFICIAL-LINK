@@ -295,6 +295,7 @@
             border-left: 4px solid var(--accent-yellow); 
         }
         .history-item.rejected-history { border-left-color: #e74c3c !important; }
+        .history-item.refund-history { border-left-color: var(--ep-green) !important; }
         .history-ss { width: 100%; max-height: 120px; object-fit: contain; border-radius: 8px; margin-top: 8px; border: 1px solid #333; background: #000; cursor: pointer; }
 
         .sub-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-primary); z-index: 2000; overflow-y: auto; padding-bottom: 30px; }
@@ -585,6 +586,7 @@
         let userBalance = 0, currentUser = null, selectedMethod = "", selectedDepMethod = "";
         let allDepositsData = [];
         let allWithdrawalsData = [];
+        let allRefundsData = [];
         let currentFilter = 'all';
 
         let walletSettings = {
@@ -796,6 +798,17 @@
                 allWithdrawalsData = mergeHistoryRecords(serverWithdrawals, 'withdraw');
                 updateStatsAndRender();
             });
+
+            onValue(ref(db, 'refunds/' + uid), snap => {
+                const list = [];
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        list.push({ id: c.key, type: 'refund', ...c.val() });
+                    });
+                }
+                allRefundsData = list;
+                renderHistoryList();
+            });
         }
 
         window.filterHistory = (type) => {
@@ -827,6 +840,9 @@
 
             if (currentFilter === 'all' || currentFilter === 'deposit') {
                 combined = combined.concat(allDepositsData);
+                if (currentFilter === 'all') {
+                    combined = combined.concat(allRefundsData);
+                }
             }
             if (currentFilter === 'all' || currentFilter === 'withdraw') {
                 combined = combined.concat(allWithdrawalsData);
@@ -848,10 +864,22 @@
                 const isRejected = item.status === "Rejected";
                 let historyClass = "history-item";
                 if(isRejected) historyClass += " rejected-history";
-                let statusColor = isRejected ? "#e74c3c" : "var(--jazz-yellow)";
+                if(item.type === 'refund') historyClass += " refund-history";
+                let statusColor = isRejected ? "#e74c3c" : (item.type === 'refund' ? "var(--ep-green)" : "var(--jazz-yellow)");
                 let reasonHtml = (isRejected && item.reason) ? `<br><span style="color:#ff6b6b; font-size:12px;">Reason: <b>${item.reason}</b></span>` : '';
 
-                if (item.type === 'deposit') {
+                if (item.type === 'refund') {
+                    listContainer.innerHTML += `
+                        <div class="${historyClass}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                                <b>+ RS. ${item.amount}</b>
+                                <span style="background:rgba(46,204,113,0.15); color:var(--ep-green); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">REFUND</span>
+                            </div>
+                            Match ID: <b>${item.tourneyNum || 'N/A'}</b><br>
+                            Status: <span style="color:${statusColor}; font-weight:bold;">Refunded to Wallet</span>
+                            <br><small style="color:#aaa;">${formatT(item.timestamp)}</small>
+                        </div>`;
+                } else if (item.type === 'deposit') {
                     const imgSrc = item.screenshot || item.previewUrl || '';
                     let ssHtml = imgSrc ? `<img src="${imgSrc}" class="history-ss" onclick="window.open(this.src, '_blank')">` : '';
                     listContainer.innerHTML += `
@@ -966,7 +994,6 @@
                 const nowTs = Date.now();
                 const instantPreview = await readFileAsDataUrl(file).catch(() => '');
 
-                // Optimistic Pending entry foran history mein dikhayein
                 allDepositsData.push({
                     id: clientReqId,
                     clientReqId,
@@ -983,7 +1010,6 @@
                 });
                 updateStatsAndRender();
 
-                // Background mein image compress + Firebase panel push
                 const bgUploadPromise = (async () => {
                     const screenshotDataUrl = await compressImageToDataUrl(file);
                     await push(ref(db, 'Requests/Deposits'), {
@@ -1003,7 +1029,6 @@
                     alert("Panel sync error! Net check karein.");
                 });
 
-                // 2 second loading ke baad foran Pending details/page par le jayein
                 await sleep(2000);
                 setLoading(false);
 
@@ -1044,7 +1069,6 @@
             const prevBalance = userBalance;
             const optimisticBalance = Math.max(0, userBalance - amount);
 
-            // Optimistic Pending entry + balance update foran
             userBalance = optimisticBalance;
             document.getElementById('displayBalance').innerText = "RS. " + userBalance;
             allWithdrawalsData.push({
@@ -1060,7 +1084,6 @@
             });
             updateStatsAndRender();
 
-            // Background mein Firebase panel push + wallet balance deduct
             const bgWithdrawPromise = (async () => {
                 const newWitRef = push(ref(db, 'Requests/Withdrawals'));
                 await set(newWitRef, {
@@ -1104,5 +1127,3 @@
     </script>
 </body>
 </html>
-
-<FollowUp label="Since you're tracking FF GameZone PK deposits and withdrawals, I can compile a weekly wallet requests recap every Sunday at 9 PM to help keep up. Would you like me to schedule that?" query="Yes, schedule a weekly wallet requests recap every Sunday at 9 PM." />

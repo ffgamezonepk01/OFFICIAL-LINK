@@ -12,6 +12,7 @@
             --bg: #0d0d0d; 
             --card: #1a1a1a; 
             --success: #2ecc71; 
+            --danger: #e74c3c;
         }
         
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -20,7 +21,7 @@
             background: var(--bg); 
             color: #fff; 
             font-family: 'Segoe UI', sans-serif; 
-            padding: 70px 15px 80px 15px; 
+            padding: 85px 15px 80px 15px; 
         }
 
         .app-header {
@@ -36,13 +37,34 @@
             background: var(--card); border-radius: 20px; border: 1px solid #333; 
             padding: 15px; position: relative; overflow: hidden;
         }
-        .r-tag { 
-            position: absolute; top: 0; right: 0; background: var(--accent); 
-            color: #000; padding: 4px 12px; font-size: 10px; font-weight: 900; 
-            border-bottom-left-radius: 15px; text-transform: uppercase;
+
+        .card-top-actions {
+            position: absolute; top: 0; right: 0;
+            display: flex; align-items: center;
         }
 
-        .r-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 10px; color: var(--accent); }
+        .r-tag { 
+            background: var(--accent); 
+            color: #000; padding: 5px 12px; font-size: 10px; font-weight: 900; 
+            border-bottom-left-radius: 12px; text-transform: uppercase;
+        }
+
+        .delete-card-btn {
+            background: rgba(231, 76, 60, 0.15);
+            color: var(--danger);
+            border: none;
+            padding: 5px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            border-bottom: 1px solid rgba(231, 76, 60, 0.3);
+            transition: 0.2s;
+        }
+        .delete-card-btn:active {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .r-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 10px; color: var(--accent); padding-right: 95px; }
         
         .room-details { 
             background: #000; border-radius: 12px; padding: 12px; 
@@ -55,7 +77,7 @@
 
         .status-badge {
             display: inline-block; padding: 4px 10px; border-radius: 5px;
-            font-size: 10px; font-weight: 900; margin-top: 10px;
+            font-size: 10px; font-weight: 900;
             text-transform: uppercase;
         }
         .status-wait { background: rgba(255, 204, 0, 0.1); color: var(--accent); }
@@ -64,6 +86,31 @@
         .join-info-box {
             margin-top: 10px; padding-top: 10px; border-top: 1px solid #333;
             font-size: 11px; color: #aaa; display: flex; flex-direction: column; gap: 4px;
+        }
+
+        /* Bottom Status & Date/Time Row */
+        .card-footer {
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #2b2b2b;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .join-datetime-bottom {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent);
+            background: rgba(255, 204, 0, 0.08);
+            border: 1px solid rgba(255, 204, 0, 0.2);
+            padding: 4px 9px;
+            border-radius: 6px;
         }
 
         .empty-msg { text-align: center; margin-top: 50px; color: #666; font-weight: bold; }
@@ -99,59 +146,157 @@
         firebase.initializeApp(firebaseConfig);
         const db = firebase.database();
 
+        let currentUid = null;
+
         firebase.auth().onAuthStateChanged(user => {
-            if (user) { loadMyRooms(user.uid); } 
+            if (user) { 
+                currentUid = user.uid;
+                renderSavedRooms(currentUid); // Pehle saved rooms foran dikhao
+                loadMyRooms(currentUid);      // Phir Firebase se sync karo
+            } 
             else { window.location.href = "login-register.html"; }
         });
 
-        function loadMyRooms(uid) {
+        function getStorageKey(uid) {
+            return 'saved_joined_rooms_' + uid;
+        }
+
+        function getDeletedKey(uid) {
+            return 'deleted_joined_rooms_' + uid;
+        }
+
+        function getSavedRooms(uid) {
+            try {
+                return JSON.parse(localStorage.getItem(getStorageKey(uid))) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function getDeletedIds(uid) {
+            try {
+                return JSON.parse(localStorage.getItem(getDeletedKey(uid))) || [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function formatNowDate() {
+            const now = new Date();
+            return now.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+        }
+
+        function formatNowTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        }
+
+        function deleteRoomCard(regId) {
+            if (!currentUid) return;
+            if (!confirm("Kya aap is tournament ko apni list se delete karna chahte hain?")) return;
+
+            const saved = getSavedRooms(currentUid);
+            delete saved[regId];
+            localStorage.setItem(getStorageKey(currentUid), JSON.stringify(saved));
+
+            const deletedIds = getDeletedIds(currentUid);
+            if (!deletedIds.includes(regId)) {
+                deletedIds.push(regId);
+                localStorage.setItem(getDeletedKey(currentUid), JSON.stringify(deletedIds));
+            }
+
+            renderSavedRooms(currentUid);
+        }
+
+        function renderSavedRooms(uid) {
             const listDiv = document.getElementById('myRoomsList');
-            
-            // Firebase "on" listener for instant updates
+            const saved = getSavedRooms(uid);
+            const keys = Object.keys(saved).reverse();
+
+            listDiv.innerHTML = "";
+
+            if (keys.length === 0) {
+                listDiv.innerHTML = '<p class="empty-msg">No matches found.</p>';
+                return;
+            }
+
+            keys.forEach(regId => {
+                const data = saved[regId];
+                let d = data.joinDate || data.date || data._savedDate || "";
+                let t = data.joinTime || data.time || data._savedTime || "";
+
+                if (!d && data.timestamp) {
+                    const dt = new Date(data.timestamp);
+                    if (!isNaN(dt.getTime())) {
+                        d = dt.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+                        t = dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+                    }
+                }
+
+                const joinDateTimeText = (d || t) ? `${d}${d && t ? ' • ' : ''}${t}` : "N/A";
+                const statusText = data.roomID ? "MY JOIN TOURNAMENT" : "AWAITING DETAILS";
+
+                const card = document.createElement('div');
+                card.className = 'r-card';
+                card.innerHTML = `
+                    <div class="card-top-actions">
+                        <div class="r-tag">ID: ${data.tourneyNum || '00'}</div>
+                        <button class="delete-card-btn" title="Delete" onclick="deleteRoomCard('${regId}')">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                    <div class="r-title">${data.matchTitle || 'Tournament'}</div>
+                    
+                    <div class="room-details">
+                        <div class="detail-row"><span class="label">ROOM ID</span><span class="value" style="color:var(--accent)">${data.roomID || 'Not Receive...'}</span></div>
+                        <div class="detail-row"><span class="label">PASSWORD</span><span class="value">${data.roomPass || 'Not Receive...'}</span></div>
+                    </div>
+
+                    <div class="join-info-box">
+                        <div class="detail-row"><span class="label">MY Name:</span><span class="value">${data.playerName || 'N/A'}</span></div>
+                        <div class="detail-row"><span class="label">MY UID:</span><span class="value">${data.playerUID || 'N/A'}</span></div>
+                    </div>
+
+                    <div class="card-footer">
+                        <div class="status-badge ${data.roomID ? 'status-live' : 'status-wait'}">
+                            <i class="bi bi-check-circle-fill"></i> ${statusText}
+                        </div>
+                        <div class="join-datetime-bottom">
+                            <i class="bi bi-clock-history"></i>
+                            <span>${joinDateTimeText}</span>
+                        </div>
+                    </div>
+                `;
+                listDiv.appendChild(card);
+            });
+        }
+
+        function loadMyRooms(uid) {
             db.ref('registrations').on('value', snap => {
-                listDiv.innerHTML = "";
-                let hasMatches = false;
+                const saved = getSavedRooms(uid);
+                const deletedIds = getDeletedIds(uid);
+                let updated = false;
 
                 snap.forEach(child => {
+                    const regId = child.key;
                     const data = child.val();
-                    if (data.uid === uid) {
-                        hasMatches = true;
-                        
-                        // Check multiple possible keys for Date and Time
-                        const d = data.joinDate || data.date || "N/A";
-                        const t = data.joinTime || data.time || "";
-                        const statusText = data.roomID ? "MY JOIN TOURNAMENT" : "AWAITING DETAILS";
 
-                        const card = document.createElement('div');
-                        card.className = 'r-card';
-                        card.innerHTML = `
-                            <div class="r-tag">ID: ${data.tourneyNum || '00'}</div>
-                            <div class="r-title">${data.matchTitle}</div>
-                            
-                            <div class="room-details">
-                                <div class="detail-row"><span class="label">ROOM ID</span><span class="value" style="color:var(--accent)">${data.roomID || 'Not Receive...'}</span></div>
-                                <div class="detail-row"><span class="label">PASSWORD</span><span class="value">${data.roomPass || 'Not Receive...'}</span></div>
-                            </div>
-
-                            <div class="join-info-box">
-                                <div class="detail-row"><span class="label">MY Name:</span><span class="value">${data.playerName}</span></div>
-                                <div class="detail-row"><span class="label">MY UID:</span><span class="value">${data.playerUID || 'N/A'}</span></div>
-                                <div style="margin-top:5px; color:var(--accent); font-size:10px;">
-                                    <i class="bi bi-clock-history"></i> Joined on: ${d} ${t}
-                                </div>
-                            </div>
-
-                            <div class="status-badge ${data.roomID ? 'status-live' : 'status-wait'}">
-                                <i class="bi bi-check-circle-fill"></i> ${statusText}
-                            </div>
-                        `;
-                        listDiv.appendChild(card);
+                    if (data && data.uid === uid && !deletedIds.includes(regId)) {
+                        const existing = saved[regId] || {};
+                        saved[regId] = {
+                            ...data,
+                            _savedDate: existing._savedDate || data.joinDate || data.date || formatNowDate(),
+                            _savedTime: existing._savedTime || data.joinTime || data.time || formatNowTime()
+                        };
+                        updated = true;
                     }
                 });
 
-                if (!hasMatches) {
-                    listDiv.innerHTML = '<p class="empty-msg">No matches found.</p>';
+                if (updated) {
+                    localStorage.setItem(getStorageKey(uid), JSON.stringify(saved));
                 }
+
+                renderSavedRooms(uid);
             });
         }
     </script>
