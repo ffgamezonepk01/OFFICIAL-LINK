@@ -29,6 +29,12 @@
         .success-msg { color: var(--success-green); font-size: 0.75rem; margin-bottom: 10px; display: none; text-align: center; font-weight: 600; border: 1px solid var(--success-green); padding: 8px; border-radius: 8px; background: rgba(46, 204, 113, 0.1); }
         .btn-auth { width: 100%; background-color: var(--accent-yellow); color: black; border: none; padding: 13px; border-radius: 12px; font-weight: 700; font-size: 1rem; margin-top: 10px; cursor: pointer; transition: 0.3s; }
         .btn-auth:disabled { background-color: #555; cursor: not-allowed; opacity: 0.7; }
+        .divider { display: flex; align-items: center; gap: 10px; margin: 16px 0 12px; color: var(--text-gray); font-size: 0.75rem; text-transform: uppercase; }
+        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: #32394e; }
+        .btn-google { width: 100%; background-color: #ffffff; color: #1a1f32; border: none; padding: 12px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer; transition: 0.25s; }
+        .btn-google:hover { background-color: #f1f5f9; }
+        .btn-google:disabled { opacity: 0.65; cursor: not-allowed; }
+        .btn-google i { color: #ea4335; font-size: 1.1rem; }
         .resend-text { font-size: 0.8rem; color: var(--text-gray); margin-top: 15px; }
         .resend-text span { color: var(--accent-yellow); cursor: pointer; font-weight: 600; }
         #signupForm, #forgetSection, #otpSection, #newPassSection, #welcomeSection { display: none; }
@@ -63,6 +69,13 @@
                 </div>
             </div>
             <button class="btn-auth" id="loginBtn">Sign In</button>
+
+            <div class="divider">or</div>
+            <button type="button" class="btn-google" id="googleLoginBtn">
+                <i class="fab fa-google"></i>
+                <span>Continue with Google</span>
+            </button>
+
             <p style="margin-top:15px;"><span style="color:var(--accent-yellow); cursor:pointer; font-size:0.85rem;" onclick="showSection('forgetSection')">Forgot Password?</span></p>
             <p style="margin-top:10px; color:var(--text-gray); font-size:0.85rem;">Don't have an account? <span style="color:var(--accent-yellow); cursor:pointer;" onclick="showSection('signupForm')">Create one</span></p>
         </div>
@@ -76,6 +89,13 @@
             <div class="form-group"><label>Password</label><div class="input-wrapper"><i class="fas fa-lock field-icon"></i><input type="password" id="signupPass" placeholder="Min 6 characters"><i class="fas fa-eye-slash toggle-password" onclick="toggleVisibility('signupPass', this)"></i></div></div>
             <div class="form-group"><label>Confirm Password</label><div class="input-wrapper"><i class="fas fa-check-double field-icon"></i><input type="password" id="signupConfirmPass" placeholder="Repeat password"><i class="fas fa-eye-slash toggle-password" onclick="toggleVisibility('signupConfirmPass', this)"></i></div></div>
             <button class="btn-auth" id="signupBtn">Create Account</button>
+
+            <div class="divider">or</div>
+            <button type="button" class="btn-google" id="googleSignupBtn">
+                <i class="fab fa-google"></i>
+                <span>Sign Up with Google</span>
+            </button>
+
             <p style="margin-top:15px; color:var(--text-gray); font-size:0.85rem;" onclick="showSection('loginForm')">Already have an account? <span style="color:var(--accent-yellow); cursor:pointer;">Sign In</span></p>
         </div>
 
@@ -140,8 +160,18 @@
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, setPersistence, browserLocalPersistence, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
-        import { getDatabase, ref, set, get, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            createUserWithEmailAndPassword,
+            GoogleAuthProvider,
+            signInWithPopup,
+            setPersistence,
+            browserLocalPersistence,
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+        import { getDatabase, ref, set, get, update, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyANjbQLKEpV0Mj5e5PJzCPZvFo8a5vzy_k",
@@ -156,10 +186,13 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = getDatabase(app);
-        
+        const googleProvider = new GoogleAuthProvider();
+        googleProvider.setCustomParameters({ prompt: "select_account" });
+
         emailjs.init("5Wc713-4VT-buCuSQ");
 
         let generatedOtp, tempEmail, countdown = 0, timerInterval, activeStatusUnsub = null, activeBanListUnsub = null;
+        let isCompletingGoogleAuth = false;
 
         const encodeEmailKey = (email) => email.toLowerCase().trim().replace(/\./g, ',');
 
@@ -193,6 +226,106 @@
             }
         };
 
+        const setGoogleButtonsLoading = (loading) => {
+            ['googleLoginBtn', 'googleSignupBtn'].forEach((id) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                btn.disabled = loading;
+                const span = btn.querySelector('span');
+                if (span) {
+                    span.innerText = loading
+                        ? "Connecting Google..."
+                        : (id === 'googleLoginBtn' ? "Continue with Google" : "Sign Up with Google");
+                }
+            });
+        };
+
+        const completeGoogleSignIn = async (user, isSignupFlow = false) => {
+            if (!user) return;
+            isCompletingGoogleAuth = true;
+            try {
+                const email = (user.email || '').toLowerCase().trim();
+                const userRef = ref(db, `users/${user.uid}`);
+                const userSnap = await get(userRef);
+
+                const isBanned =
+                    (userSnap.exists() && userSnap.val()?.status === "Banned") ||
+                    (email && await isEmailSuspended(email));
+
+                if (isBanned) {
+                    if (email) {
+                        await set(ref(db, `bannedEmails/${encodeEmailKey(email)}`), true);
+                    }
+                    await signOut(auth);
+                    showSection('loginForm');
+                    showError('loginError', "Your account suspended");
+                    return;
+                }
+
+                const displayName = user.displayName || (email ? email.split('@')[0] : 'Player');
+
+                if (!userSnap.exists()) {
+                    await set(userRef, {
+                        name: displayName,
+                        email: email,
+                        phone: user.phoneNumber || "",
+                        photoURL: user.photoURL || "",
+                        provider: "google",
+                        balance: 0,
+                        createdAt: new Date().toISOString()
+                    });
+                } else {
+                    await update(userRef, {
+                        email: email || userSnap.val()?.email || "",
+                        photoURL: user.photoURL || userSnap.val()?.photoURL || "",
+                        lastLoginAt: new Date().toISOString()
+                    });
+                }
+
+                if (isSignupFlow && !userSnap.exists()) {
+                    document.getElementById('welcomeText').innerHTML =
+                        `<span>${displayName.toUpperCase()}</span> WELCOME TO FREE FIRE TOURNAMENT APP`;
+                    showSection('welcomeSection');
+                } else {
+                    window.location.replace("index.html");
+                }
+            } finally {
+                isCompletingGoogleAuth = false;
+            }
+        };
+
+        const handleGoogleAuth = async (isSignupFlow = false) => {
+            setGoogleButtonsLoading(true);
+            const errorTarget = isSignupFlow ? 'signupError' : 'loginError';
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+                const result = await signInWithPopup(auth, googleProvider);
+                await completeGoogleSignIn(result.user, isSignupFlow);
+            } catch (err) {
+                if (err.code === 'auth/popup-closed-by-user' || err.code === 'auth/cancelled-popup-request') {
+                    showError(errorTarget, "Google login cancel kar diya gaya.");
+                } else if (err.code === 'auth/account-exists-with-different-credential') {
+                    showError(errorTarget, "Ye email pehle se email/password se registered hai.");
+                } else if (err.code === 'auth/operation-not-allowed') {
+                    showError(errorTarget, "Firebase mein Google Sign-In enable karein.");
+                } else if (err.code === 'auth/unauthorized-domain') {
+                    showError(errorTarget, "Domain Firebase Authorized Domains mein add karein.");
+                } else if (
+                    err.code === 'auth/operation-not-supported-in-this-environment' ||
+                    err.code === 'auth/disallowed-useragent'
+                ) {
+                    showError(errorTarget, "Is WebView mein Google login block hai. Chrome mein open karein.");
+                } else {
+                    showError(errorTarget, "Google login fail: " + (err.code || err.message));
+                }
+            } finally {
+                setGoogleButtonsLoading(false);
+            }
+        };
+
+        document.getElementById('googleLoginBtn').onclick = () => handleGoogleAuth(false);
+        document.getElementById('googleSignupBtn').onclick = () => handleGoogleAuth(true);
+
         onAuthStateChanged(auth, (user) => {
             if (activeStatusUnsub) {
                 activeStatusUnsub();
@@ -202,7 +335,7 @@
                 activeBanListUnsub();
                 activeBanListUnsub = null;
             }
-            if (user) {
+            if (user && !isCompletingGoogleAuth) {
                 const forceSuspendLogout = async () => {
                     await signOut(auth);
                     showSection('loginForm');
@@ -302,7 +435,6 @@
                     return;
                 }
                 
-                // Chrome Fix: Ensure session persistence and reliable redirection
                 await setPersistence(auth, browserLocalPersistence);
                 const userCred = await signInWithEmailAndPassword(auth, finalEmail, pass);
                 const statusSnap = await get(ref(db, `users/${userCred.user.uid}/status`));
@@ -313,7 +445,6 @@
                     return;
                 }
                 
-                // Redirecting using replace for better browser compatibility
                 window.location.replace("index.html");
             } catch (err) {
                 if (err.code === 'auth/user-not-found') {
