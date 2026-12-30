@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Balance History - FF GameZone PK</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #090914;
+            --bg-secondary: linear-gradient(145deg, #1b1b38, #14142b);
+            --bg-card: linear-gradient(145deg, #181834, #111126);
+            --accent-yellow: #fbbf24;
+            --accent-cyan: #38bdf8;
+            --accent-green: #10b981;
+            --accent-red: #f43f5e;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(251, 191, 36, 0.28);
+            --text-secondary: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 48%, #06060e 100%);
+            color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 36px;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: -25%;
+            background:
+                radial-gradient(circle at 18% 16%, rgba(26, 24, 59, 0.85) 0%, transparent 45%),
+                radial-gradient(circle at 82% 78%, rgba(251, 191, 36, 0.12) 0%, transparent 48%);
+            filter: blur(48px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .top-header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 16px;
+            background: rgba(15, 15, 36, 0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1.5px solid var(--border-gold);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--border-gold);
+            background: rgba(251, 191, 36, 0.12);
+            color: var(--accent-yellow);
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--accent-yellow);
+        }
+
+        .wallet-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(251, 191, 36, 0.14);
+            border: 1px solid var(--border-gold);
+            color: var(--accent-yellow);
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .summary-wrap {
+            position: relative;
+            z-index: 1;
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .summary-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .summary-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            margin-bottom: 4px;
+        }
+
+        .summary-val {
+            font-size: 18px;
+            font-weight: 900;
+        }
+
+        .summary-val.plus { color: var(--accent-green); }
+        .summary-val.minus { color: var(--accent-red); }
+
+        .filter-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 0 16px 12px;
+            scrollbar-width: none;
+        }
+        .filter-bar::-webkit-scrollbar { display: none; }
+
+        .filter-btn {
+            background: #14142b;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 7px 13px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
+            border-color: transparent;
+            font-weight: 900;
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.3);
+        }
+
+        .history-list {
+            position: relative;
+            z-index: 1;
+            padding: 0 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .tx-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+        }
+
+        .tx-card.plus-card { border-left: 4px solid var(--accent-green); }
+        .tx-card.minus-card { border-left: 4px solid var(--accent-red); }
+        .tx-card.info-card { border-left: 4px solid var(--accent-yellow); }
+
+        .tx-left {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .tx-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 5px;
+        }
+
+        .tx-title {
+            font-size: 14px;
+            font-weight: 800;
+            color: #f8fafc;
+        }
+
+        .tx-badge {
+            font-size: 9px;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 2px 7px;
+            border-radius: 6px;
+            background: rgba(251, 191, 36, 0.14);
+            color: var(--accent-yellow);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+
+        .tx-peer-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 6px 0;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(9, 9, 20, 0.65);
+            border: 1px solid var(--border-gold);
+        }
+
+        .tx-peer-dp {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1.5px solid var(--accent-yellow);
+            background: #161630;
+            flex-shrink: 0;
+        }
+
+        .tx-peer-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .tx-peer-name {
+            font-size: 13px;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tx-peer-contact {
+            font-size: 11px;
+            color: var(--accent-yellow);
+            word-break: break-all;
+        }
+
+        .tx-msg {
+            font-size: 12px;
+            color: #cbd5e1;
+            line-height: 1.4;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .tx-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .tx-time {
+            font-size: 10px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .tx-right {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .tx-amount {
+            font-size: 15px;
+            font-weight: 900;
+        }
+
+        .tx-amount.plus { color: var(--accent-green); }
+        .tx-amount.minus { color: var(--accent-red); }
+        .tx-amount.neutral { color: var(--accent-yellow); }
+
+        .tx-status {
+            margin-top: 4px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--accent-cyan);
+        }
+
+        .tx-status.sent { color: var(--accent-red); }
+        .tx-status.received { color: var(--accent-green); }
+        .tx-status.cancelled { color: var(--accent-red); }
+
+        .empty-box {
+            background: var(--bg-secondary);
+            border: 1px dashed var(--border-gold);
+            border-radius: 16px;
+            padding: 40px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 13px;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="top-header">
+        <div class="header-left">
+            <button class="back-btn" onclick="window.location.href='index.html'"><i class="fas fa-arrow-left"></i></button>
+            <div class="header-title">Balance History</div>
+        </div>
+        <div class="wallet-pill">
+            <i class="fas fa-wallet"></i>
+            <span id="liveWallet">RS. 0</span>
+        </div>
+    </header>
+
+    <div class="summary-wrap">
+        <div class="summary-card">
+            <div class="summary-label">Total Added (+)</div>
+            <div class="summary-val plus" id="totalAdded">+ RS. 0</div>
+        </div>
+        <div class="summary-card">
+            <div class="summary-label">Total Spent (-)</div>
+            <div class="summary-val minus" id="totalSpent">- RS. 0</div>
+        </div>
+    </div>
+
+    <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" onclick="setFilter('plus', this)">Added (+)</button>
+        <button class="filter-btn" onclick="setFilter('minus', this)">Spent (-)</button>
+        <button class="filter-btn" onclick="setFilter('user', this)">User</button>
+        <button class="filter-btn" onclick="setFilter('admin', this)">Admin Add</button>
+        <button class="filter-btn" onclick="setFilter('refund', this)">Refunds</button>
+        <button class="filter-btn" onclick="setFilter('tournament', this)">Tournaments</button>
+        <button class="filter-btn" onclick="setFilter('topup', this)">Diamond Topup</button>
+        <button class="filter-btn" onclick="setFilter('withdraw', this)">Withdraw</button>
+        <button class="filter-btn" onclick="setFilter('deposit', this)">Deposit</button>
+    </div>
+
+    <div class="history-list" id="historyList">
+        <div class="empty-box">Loading balance history...</div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
+        import { getDatabase, ref, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyANjbQLKEpV0Mj5e5PJzCPZvFo8a5vzy_k",
+            authDomain: "ff-tournamint-323ac.firebaseapp.com",
+            databaseURL: "https://ff-tournamint-323ac-default-rtdb.firebaseio.com",
+            projectId: "ff-tournamint-323ac",
+            storageBucket: "ff-tournamint-323ac.firebasestorage.app",
+            messagingSenderId: "157085748163",
+            appId: "1:157085748163:web:848536d10ae58d32398b76",
+            measurementId: "G-M4FE2RG4NB"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const auth = getAuth(app);
+
+        const DEFAULT_DP = 'https://via.placeholder.com/50';
+
+        let currentUid = null;
+        let currentFilter = 'all';
+        let buckets = {
+            user: [],
+            admin: [],
+            refund: [],
+            tournament: [],
+            topup: [],
+            withdraw: [],
+            deposit: []
+        };
+        let archiveWithdrawMap = new Map();
+        let archiveDepositMap = new Map();
+        let liveWithdrawMap = new Map();
+        let liveDepositMap = new Map();
+        let tournamentsMap = {};
+        let registrationsByMatch = {};
+
+        function toNum(v) {
+            const n = parseFloat(v);
+            return Number.isFinite(n) ? n : 0;
+        }
+
+        function formatAmount(v) {
+            const n = Math.abs(toNum(v));
+            return Number.isInteger(n) ? String(n) : n.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        function formatTime(ts) {
+            if (!ts) return 'Recent';
+            const d = new Date(ts);
+            return Number.isNaN(d.getTime()) ? 'Recent' : d.toLocaleString();
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function detectModeName(tInfo, fallbackTitle, fallbackReason) {
+            const combined = `${tInfo?.title || ''} ${tInfo?.type || ''} ${fallbackTitle || ''} ${fallbackReason || ''}`.toLowerCase();
+            if (combined.includes('clash squad') || combined.includes('cs')) return 'Clash Squad';
+            if (combined.includes('battle royale') || combined.includes('battle royal') || combined.includes('br')) return 'Battle Royale';
+            if (combined.includes('lone wolf') || combined.includes('lon wolf') || combined.includes('lw')) return 'Lone Wolf';
+            const clean = String(tInfo?.title || fallbackTitle || '').trim();
+            return clean && clean.toLowerCase() !== 'tournament' ? clean : 'Battle Royale';
+        }
+
+        function extractDiamondLabel(v) {
+            if (v.diamonds) return `${v.diamonds} Diamonds`;
+            if (v.diamondCount) return `${v.diamondCount} Diamonds`;
+            const raw = String(v.itemName || v.title || v.message || v.reason || '');
+            const match = raw.match(/(\d+)\s*(diamonds?|dm)/i);
+            return match ? `${match[1]} Diamonds` : (v.itemName || 'Diamonds');
+        }
+
+        function normalizeCancelStatus(status) {
+            const s = String(status || '').trim();
+            const low = s.toLowerCase();
+            if (low === 'rejected' || low === 'reject' || low === 'cancel' || low === 'cancelled' || low === 'canceled') {
+                return 'Cancelled';
+            }
+            return s || 'Pending';
+        }
+
+        function getPermanentStorageKey(uid) {
+            return `ffgz_permanent_tx_${uid}`;
+        }
+
+        function loadPermanentEntries(uid) {
+            try {
+                const raw = localStorage.getItem(getPermanentStorageKey(uid));
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function savePermanentEntries(uid, items) {
+            try {
+                const keepOnly = items.filter(i =>
+                    i.category === 'user' ||
+                    i.category === 'tournament' ||
+                    i.category === 'topup' ||
+                    i.category === 'refund' ||
+                    i.category === 'withdraw' ||
+                    i.category === 'deposit'
+                );
+                const existing = loadPermanentEntries(uid);
+                const map = new Map();
+                existing.forEach(e => { if (e && e.key) map.set(e.key, e); });
+                keepOnly.forEach(e => { if (e && e.key) map.set(e.key, e); });
+                localStorage.setItem(getPermanentStorageKey(uid), JSON.stringify(Array.from(map.values())));
+            } catch {}
+        }
+
+        function mergePermanent(uid, liveItems, category) {
+            const cached = loadPermanentEntries(uid).filter(e => e.category === category);
+            const map = new Map();
+            cached.forEach(e => map.set(e.key, e));
+            liveItems.forEach(e => map.set(e.key, e));
+            const merged = Array.from(map.values());
+            savePermanentEntries(uid, merged);
+            return merged;
+        }
+
+        function buildShareEntry(key, v) {
+            const isSent = v.type === 'share_sent';
+            const peerName = isSent ? (v.toName || 'No Name') : (v.fromName || 'No Name');
+            const peerDp = (isSent ? v.toDp : v.fromDp) || DEFAULT_DP;
+            const noteStr = String(v.note || '');
+            const hasPhoneMatch = isSent && v.toPhone && noteStr.includes(`(${v.toPhone})`);
+            const peerContact = isSent
+                ? (hasPhoneMatch ? v.toPhone : (v.toEmail || v.toPhone || ''))
+                : (v.fromEmail || v.fromPhone || '');
+
+            return {
+                key: `share_${key}`,
+                direction: isSent ? 'minus' : 'plus',
+                category: 'user',
+                title: isSent ? 'Balance Share Sent' : 'Balance Share Received',
+                badge: 'USER',
+                peer: {
+                    name: peerName,
+                    contact: peerContact,
+                    dp: peerDp
+                },
+                message: '',
+                meta: '',
+                amount: Math.abs(toNum(v.displayAmount ?? v.amount)),
+                status: isSent ? 'You Send' : 'Received',
+                statusClass: isSent ? 'sent' : 'received',
+                timestamp: typeof v.timestamp === 'number' ? v.timestamp : 0
+            };
+        }
+
+        function buildWithdrawEntry(key, v) {
+            const method = v.selectedMethod || v.method || 'Account';
+            const num = v.num || v.number || 'N/A';
+            const normStatus = normalizeCancelStatus(v.status);
+            return {
+                key: `wit_${key}`,
+                direction: 'minus',
+                category: 'withdraw',
+                title: `Withdraw (${method})`,
+                badge: 'WITHDRAW',
+                message: v.reason ? `Reason: ${v.reason}` : '',
+                meta: `Name: <b>${escapeHtml(v.name || v.accountName || 'N/A')}</b> | No: <b>${escapeHtml(num)}</b>`,
+                amount: Math.abs(toNum(v.amount)),
+                status: normStatus,
+                timestamp: typeof v.timestamp === 'number' ? v.timestamp : 0
+            };
+        }
+
+        function buildDepositEntry(key, v) {
+            const normStatus = normalizeCancelStatus(v.status);
+            const isApproved = normStatus === 'Success' || normStatus === 'Successful';
+            const isCancelled = normStatus === 'Cancelled';
+            return {
+                key: `dep_${key}`,
+                direction: isApproved ? 'plus' : (isCancelled ? 'minus' : 'neutral'),
+                category: 'deposit',
+                title: `Deposit (${v.method || 'JazzCash'})`,
+                badge: 'DEPOSIT',
+                message: v.reason ? `Reason: ${v.reason}` : '',
+                meta: `TID: <b>${escapeHtml(v.tid || 'N/A')}</b>`,
+                amount: Math.abs(toNum(v.amount)),
+                status: normStatus,
+                timestamp: typeof v.timestamp === 'number' ? v.timestamp : 0
+            };
+        }
+
+        function rebuildPermanentWithdraws(uid) {
+            const merged = new Map();
+            archiveWithdrawMap.forEach((entry, k) => merged.set(k, entry));
+            liveWithdrawMap.forEach((entry, k) => {
+                const prev = merged.get(k);
+                merged.set(k, {
+                    ...prev,
+                    ...entry,
+                    timestamp: entry.timestamp || prev?.timestamp || 0
+                });
+            });
+            buckets.withdraw = mergePermanent(uid, Array.from(merged.values()), 'withdraw');
+            renderAll();
+        }
+
+        function rebuildPermanentDeposits(uid) {
+            const merged = new Map();
+            archiveDepositMap.forEach((entry, k) => merged.set(k, entry));
+            liveDepositMap.forEach((entry, k) => {
+                const prev = merged.get(k);
+                merged.set(k, {
+                    ...prev,
+                    ...entry,
+                    timestamp: entry.timestamp || prev?.timestamp || 0
+                });
+            });
+            buckets.deposit = mergePermanent(uid, Array.from(merged.values()), 'deposit');
+            renderAll();
+        }
+
+        window.setFilter = function(filterKey, btn) {
+            currentFilter = filterKey;
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderAll();
+        };
+
+        function renderAll() {
+            const allItems = [
+                ...buckets.user,
+                ...buckets.admin,
+                ...buckets.refund,
+                ...buckets.tournament,
+                ...buckets.topup,
+                ...buckets.withdraw,
+                ...buckets.deposit
+            ].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+            let addedSum = 0;
+            let spentSum = 0;
+
+            allItems.forEach(item => {
+                if (item.direction === 'plus') {
+                    addedSum += item.amount;
+                } else if (item.direction === 'minus') {
+                    const st = String(item.status || '').toLowerCase();
+                    if (st !== 'rejected' && st !== 'cancelled' && st !== 'refunded') {
+                        spentSum += item.amount;
+                    }
+                }
+            });
+
+            document.getElementById('totalAdded').textContent = `+ RS. ${formatAmount(addedSum)}`;
+            document.getElementById('totalSpent').textContent = `- RS. ${formatAmount(spentSum)}`;
+
+            const filtered = allItems.filter(item => {
+                if (currentFilter === 'all') return true;
+                if (currentFilter === 'plus') return item.direction === 'plus';
+                if (currentFilter === 'minus') return item.direction === 'minus';
+                return item.category === currentFilter;
+            });
+
+            const listEl = document.getElementById('historyList');
+            if (!filtered.length) {
+                listEl.innerHTML = `<div class="empty-box">No transactions found in this category.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = filtered.map(item => {
+                const sign = item.direction === 'plus' ? '+' : (item.direction === 'minus' ? '-' : '');
+                const amtClass = item.direction === 'plus' ? 'plus' : (item.direction === 'minus' ? 'minus' : 'neutral');
+                const cardClass = item.direction === 'plus' ? 'plus-card' : (item.direction === 'minus' ? 'minus-card' : 'info-card');
+                const isCancelled = String(item.status || '').toLowerCase() === 'cancelled';
+                const statusClass = item.statusClass || (isCancelled ? 'cancelled' : '');
+
+                const peerHtml = item.peer ? `
+                    <div class="tx-peer-row">
+                        <img src="${escapeHtml(item.peer.dp || DEFAULT_DP)}" class="tx-peer-dp" alt="DP">
+                        <div class="tx-peer-info">
+                            <div class="tx-peer-name">${escapeHtml(item.peer.name)}</div>
+                            ${item.peer.contact ? `<div class="tx-peer-contact">${escapeHtml(item.peer.contact)}</div>` : ''}
+                        </div>
+                    </div>
+                ` : '';
+
+                return `
+                    <div class="tx-card ${cardClass}">
+                        <div class="tx-left">
+                            <div class="tx-title-row">
+                                <span class="tx-title">${escapeHtml(item.title)}</span>
+                                <span class="tx-badge">${escapeHtml(item.badge)}</span>
+                            </div>
+                            ${peerHtml}
+                            ${item.message ? `<div class="tx-msg">${escapeHtml(item.message)}</div>` : ''}
+                            ${item.meta ? `<div class="tx-meta">${item.meta}</div>` : ''}
+                            <div class="tx-time">${escapeHtml(formatTime(item.timestamp))}</div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount ${amtClass}">${sign} RS. ${formatAmount(item.amount)}</div>
+                            <div class="tx-status ${statusClass}">${escapeHtml(item.status || '')}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function attachAdminListeners(uid) {
+            const collected = new Map();
+
+            function buildAdminEntry(sourceKey, v) {
+                const rawMsg = (v.message || v.note || v.reason || v.description || '').trim();
+                const title = String(v.title || '').trim();
+
+                if (/withdraw.*reject|refund|topup.*reject|deposit.*approve/i.test(`${title} ${rawMsg}`)) {
+                    return null;
+                }
+
+                const amt = toNum(v.amount ?? v.balanceAdded ?? v.coins ?? 0);
+                const absAmt = Math.abs(amt);
+                if (!absAmt) return null;
+
+                const amtText = formatAmount(absAmt);
+                const isMinus = v.type === 'debit' || v.type === 'minus' || amt < 0 || /deduct/i.test(`${title} ${rawMsg}`);
+                const defaultText = isMinus
+                    ? `Admin ne aapke wallet account se RS. ${amtText} deduct kiye hain.`
+                    : `Admin ne aapke wallet account mein RS. ${amtText} add kiye hain.`;
+                const ts = toNum(v.timestamp || v.time || 0);
+
+                return {
+                    key: sourceKey,
+                    direction: isMinus ? 'minus' : 'plus',
+                    category: 'admin',
+                    title: title || (isMinus ? 'Admin Deduct Wallet' : 'Admin Add Wallet'),
+                    badge: 'ADMIN',
+                    message: rawMsg || defaultText,
+                    meta: '',
+                    amount: absAmt,
+                    status: v.status || 'Completed',
+                    timestamp: ts
+                };
+            }
+
+            function syncAdminBuckets() {
+                const rawList = Array.from(collected.values()).flat().filter(Boolean);
+                const deduped = new Map();
+                rawList.forEach(item => {
+                    const secBucket = Math.floor((item.timestamp || 0) / 5000);
+                    const sig = `${item.direction}_${item.amount}_${secBucket}`;
+                    if (!deduped.has(sig)) {
+                        deduped.set(sig, item);
+                    }
+                });
+                buckets.admin = Array.from(deduped.values());
+                renderAll();
+            }
+
+            onValue(query(ref(db, 'manualWalletHistory'), orderByChild('uid'), equalTo(uid)), snap => {
+                collected.delete('manualWalletHistory');
+                if (snap.exists()) {
+                    const arr = [];
+                    snap.forEach(child => {
+                        const v = child.val() || {};
+                        const entry = buildAdminEntry(`manual_${child.key}`, v);
+                        if (entry) arr.push(entry);
+                    });
+                    collected.set('manualWalletHistory', arr);
+                }
+                syncAdminBuckets();
+            });
+
+            onValue(ref(db, `users/${uid}/walletHistory`), snap => {
+                collected.delete('userWalletHistory');
+                archiveWithdrawMap = new Map();
+                archiveDepositMap = new Map();
+                const shareList = [];
+
+                if (snap.exists()) {
+                    const arr = [];
+                    snap.forEach(child => {
+                        const v = child.val() || {};
+                        const reqKey = v.requestKey || child.key;
+                        if (v.type === 'share_sent' || v.type === 'share_received') {
+                            shareList.push(buildShareEntry(reqKey, v));
+                        } else if (v.type === 'withdraw') {
+                            archiveWithdrawMap.set(`wit_${reqKey}`, buildWithdrawEntry(reqKey, v));
+                        } else if (v.type === 'deposit') {
+                            archiveDepositMap.set(`dep_${reqKey}`, buildDepositEntry(reqKey, v));
+                        } else {
+                            const entry = buildAdminEntry(`uwh_${child.key}`, v);
+                            if (entry) arr.push(entry);
+                        }
+                    });
+                    collected.set('userWalletHistory', arr);
+                }
+                buckets.user = mergePermanent(uid, shareList, 'user');
+                syncAdminBuckets();
+                rebuildPermanentWithdraws(uid);
+                rebuildPermanentDeposits(uid);
+            });
+        }
+
+        function rebuildRefundsFromSnapshot(uid, snap) {
+            const arr = [];
+            if (snap && snap.exists()) {
+                snap.forEach(c => {
+                    const v = c.val() || {};
+                    const isDiamondRefund = Boolean(v.isDiamondRefund || v.itemName || /diamond/i.test(`${v.title || ''} ${v.reason || ''}`));
+                    const tInfo = tournamentsMap[v.matchId] || {};
+                    const regInfo = registrationsByMatch[v.matchId] || {};
+                    const modeName = detectModeName(tInfo, v.matchTitle || regInfo.matchTitle, v.reason);
+                    const matchId = v.tourneyNum || tInfo.tourneyNum || regInfo.tourneyNum || v.matchId || '';
+
+                    const playerName = v.playerName || regInfo.playerName || '';
+                    const playerUID = v.playerUID || regInfo.playerUID || '';
+                    const playerLine = (playerName || playerUID)
+                        ? `Player: <b>${escapeHtml(playerName || 'N/A')}</b> | UID: <b>${escapeHtml(playerUID || 'N/A')}</b>`
+                        : '';
+
+                    arr.push({
+                        key: `refund_${c.key}`,
+                        direction: 'plus',
+                        category: 'refund',
+                        title: isDiamondRefund ? `${extractDiamondLabel(v)} Refund` : `Tournament Refund - ${modeName}`,
+                        badge: 'REFUND',
+                        message: isDiamondRefund
+                            ? (v.reason || `${extractDiamondLabel(v)} topup refunded to wallet`)
+                            : (matchId ? `Match ID: ${matchId} • Tournament cancel again join` : 'Tournament cancel again join'),
+                        meta: isDiamondRefund ? '' : playerLine,
+                        amount: Math.abs(toNum(v.amount)),
+                        status: 'Refunded',
+                        timestamp: v.timestamp || 0
+                    });
+                });
+            }
+            buckets.refund = mergePermanent(uid, arr, 'refund');
+            renderAll();
+        }
+
+        onAuthStateChanged(auth, user => {
+            if (!user) {
+                window.location.href = 'login-register.html';
+                return;
+            }
+            const uid = user.uid;
+            currentUid = uid;
+
+            const cached = loadPermanentEntries(uid);
+            buckets.user = cached.filter(e => e.category === 'user');
+            buckets.refund = cached.filter(e => e.category === 'refund');
+            buckets.tournament = cached.filter(e => e.category === 'tournament');
+            buckets.topup = cached.filter(e => e.category === 'topup');
+            buckets.withdraw = cached.filter(e => e.category === 'withdraw');
+            buckets.deposit = cached.filter(e => e.category === 'deposit');
+            renderAll();
+
+            onValue(ref(db, `users/${uid}/wallet`), snap => {
+                const bal = toNum(snap.val());
+                document.getElementById('liveWallet').textContent = `RS. ${bal.toFixed(2)}`;
+            });
+
+            let latestRefundSnap = null;
+
+            onValue(ref(db, 'tournaments'), snap => {
+                tournamentsMap = {};
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        tournamentsMap[c.key] = c.val() || {};
+                    });
+                }
+                if (latestRefundSnap) rebuildRefundsFromSnapshot(uid, latestRefundSnap);
+                renderAll();
+            });
+
+            attachAdminListeners(uid);
+
+            onValue(ref(db, `refunds/${uid}`), snap => {
+                latestRefundSnap = snap;
+                rebuildRefundsFromSnapshot(uid, snap);
+            });
+
+            onValue(query(ref(db, 'registrations'), orderByChild('uid'), equalTo(uid)), snap => {
+                const arr = [];
+                registrationsByMatch = {};
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        const v = c.val() || {};
+                        if (v.matchId) registrationsByMatch[v.matchId] = v;
+                        const tInfo = tournamentsMap[v.matchId] || {};
+                        const fee = toNum(v.entryFee ?? tInfo.entryFee ?? 0);
+                        const modeName = detectModeName(tInfo, v.matchTitle);
+                        const matchId = v.tourneyNum || tInfo.tourneyNum || v.matchId || '';
+
+                        arr.push({
+                            key: `reg_${c.key}`,
+                            direction: 'minus',
+                            category: 'tournament',
+                            title: `Tournament Join - ${modeName}`,
+                            badge: 'TOURNAMENT',
+                            message: matchId ? `Match ID: ${matchId}` : '',
+                            meta: `Player: <b>${escapeHtml(v.playerName || 'N/A')}</b> | UID: <b>${escapeHtml(v.playerUID || 'N/A')}</b>`,
+                            amount: Math.abs(fee),
+                            status: 'Joined',
+                            timestamp: v.timestamp || 0
+                        });
+                    });
+                }
+                buckets.tournament = mergePermanent(uid, arr, 'tournament');
+                if (latestRefundSnap) rebuildRefundsFromSnapshot(uid, latestRefundSnap);
+                renderAll();
+            });
+
+            onValue(query(ref(db, 'Requests/Topups'), orderByChild('userId'), equalTo(uid)), snap => {
+                const arr = [];
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        const v = c.val() || {};
+                        const dmLabel = extractDiamondLabel(v);
+                        const normStatus = normalizeCancelStatus(v.status);
+                        arr.push({
+                            key: `topup_${c.key}`,
+                            direction: 'minus',
+                            category: 'topup',
+                            title: `${dmLabel} Topup`,
+                            badge: 'TOPUP',
+                            message: v.reason ? `Reason: ${v.reason}` : `Item: ${v.itemName || dmLabel}`,
+                            meta: `Player: <b>${escapeHtml(v.playerName || 'N/A')}</b> | UID: <b>${escapeHtml(v.playerId || 'N/A')}</b>`,
+                            amount: Math.abs(toNum(v.amount)),
+                            status: normStatus,
+                            timestamp: v.timestamp || 0
+                        });
+                    });
+                }
+                buckets.topup = mergePermanent(uid, arr, 'topup');
+                renderAll();
+            });
+
+            onValue(query(ref(db, 'Requests/Withdrawals'), orderByChild('userId'), equalTo(uid)), snap => {
+                liveWithdrawMap = new Map();
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        const v = c.val() || {};
+                        liveWithdrawMap.set(`wit_${c.key}`, buildWithdrawEntry(c.key, v));
+                    });
+                }
+                rebuildPermanentWithdraws(uid);
+            });
+
+            onValue(query(ref(db, 'Requests/Deposits'), orderByChild('userId'), equalTo(uid)), snap => {
+                liveDepositMap = new Map();
+                if (snap.exists()) {
+                    snap.forEach(c => {
+                        const v = c.val() || {};
+                        liveDepositMap.set(`dep_${c.key}`, buildDepositEntry(c.key, v));
+                    });
+                }
+                rebuildPermanentDeposits(uid);
+            });
+        });
+    </script>
+</body>
+</html>

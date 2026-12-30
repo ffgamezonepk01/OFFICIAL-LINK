@@ -5,164 +5,548 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>FF GameZone PK</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- SWIPER CSS -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
 
     <style>
         :root {
-            --bg-primary: #0C0C27; --bg-secondary: #1C1C3A; --text-primary: #FFFFFF;
-            --text-secondary: #A0A0B8; --accent-primary: #FACC15; --accent-secondary: #00E0FF;
-            --accent-red: #F94879; --border-color: #2a2a4a;
+            --bg-primary: #090914;
+            --bg-secondary: #121226;
+            --bg-card: #161630;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-gold: #fbbf24;
+            --accent-gold-dark: #d97706;
+            --accent-cyan: #22d3ee;
+            --accent-green: #10b981;
+            --accent-red: #f43f5e;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(251, 191, 36, 0.28);
         }
-        body { font-family: 'Poppins', sans-serif; background-color: var(--bg-primary); color: var(--text-primary); padding-top: 70px; padding-bottom: 80px; }
-        .main-content { padding: 1rem; }
-        .section { display: none; } .section.active { display: block; } 
-        .app-header { position: fixed; top: 0; left: 0; width: 100%; height: 70px; background-color: var(--bg-primary); display: flex; justify-content: space-between; align-items: center; padding: 0 1rem; z-index: 1000; border-bottom: 1px solid var(--border-color); }
-        .app-header .header-left { display: flex; align-items: center; gap: 1rem; }
-        .app-header .header-back-button { background: none; border: none; color: white; font-size: 1.5rem; display: none; }
-        .app-header .header-page-title { font-size: 1.2rem; font-weight: 600; display: none; }
-        .user-info { display: flex; align-items: center; gap: 0.75rem; }
-        .user-avatar { width: 48px; height: 48px; border-radius: 50%; background-color: #00E0FF; border: 2px solid #3cffce; display: flex; justify-content: center; align-items: center; font-weight: 600; font-size: 1.2rem; color: var(--bg-primary); text-transform: uppercase; }
-        .welcome-text h2 { font-size: 1.1rem; font-weight: 600; margin: 0; }
-        .welcome-text p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
-        .wallet-button { display: flex; align-items: center; gap: 0.5rem; background-color: var(--accent-red); padding: 0.6rem 1rem; border-radius: 50px; font-weight: 600; font-size: 0.95rem; border: none; color: white; text-decoration: none; }
-        .wallet-button .plus-icon { background-color: #fff; color: var(--accent-red); border-radius: 50%; width: 20px; height: 20px; display: inline-flex; justify-content: center; align-items: center; font-weight: bold; }
-        .section-header { margin-bottom: 1rem; }
-        .section-header h2 { font-size: 1.25rem; font-weight: 600; }
-        .section-header p { font-size: 0.9rem; color: var(--text-secondary); }
-        .contest-categories { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; margin-bottom: 2rem; }
-        .category-card { background-color: var(--bg-secondary); border-radius: 12px; padding: 1.25rem 0.5rem; text-align: center; border: 1px solid var(--border-color); cursor: pointer; }
-        .category-card .icon { font-size: 1.5rem; color: var(--accent-primary); margin-bottom: 0.5rem; }
-        .game-list { display: flex; gap: 1rem; overflow-x: auto; padding-bottom: 1rem; scrollbar-width: none; } .game-list::-webkit-scrollbar { display: none; }
-        .game-card { flex: 0 0 140px; width: 140px; height: 140px; border-radius: 16px; overflow: hidden; border: 2px solid #333355; cursor: pointer; }
-        .game-card img { width: 100%; height: 100%; object-fit: cover; }
 
-        /* NEW: Filter Pills CSS (Screenshot jaisa style) */
-        .filter-pills-container {
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            outline: none !important;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            background: #090914;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 45%, #06060e 100%);
+            color: var(--text-primary);
+            padding-top: 72px;
+            padding-bottom: 96px;
+            min-height: 100vh;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .main-content {
+            padding: 0.9rem 1rem 1.2rem;
+            contain: layout style;
+        }
+
+        .section { display: none; }
+        .section.active {
+            display: block;
+            animation: fadeInSection 0.2s ease;
+        }
+
+        @keyframes fadeInSection {
+            from { opacity: 0; transform: translate3d(0, 4px, 0); }
+            to { opacity: 1; transform: translate3d(0, 0, 0); }
+        }
+
+        /* --- GLASSMORPHIC TOP HEADER --- */
+        .app-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 64px;
+            background: rgba(9, 9, 20, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
             display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            padding-bottom: 6px;
-            margin-bottom: 14px;
-            scrollbar-width: none;
-        }
-        .filter-pills-container::-webkit-scrollbar {
-            display: none;
-        }
-        .filter-pill {
-            display: inline-flex;
+            justify-content: space-between;
             align-items: center;
-            gap: 6px;
-            background-color: #1C1C3A;
-            color: #A0A0B8;
-            border: 1px solid #2a2a4a;
-            border-radius: 50px;
-            padding: 7px 14px;
-            font-size: 12px;
+            padding: 0 12px;
+            z-index: 1000;
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+            transform: translateZ(0);
+        }
+
+        .app-header .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .app-header .header-back-button {
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid var(--border-gold);
+            color: var(--accent-gold);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 1rem;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.15s ease;
+        }
+        .app-header .header-back-button:active { transform: scale(0.92); }
+
+        .app-header .header-page-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            display: none;
+            letter-spacing: 0.4px;
+            color: #fff;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--accent-gold);
+            box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .welcome-text h2 {
+            font-size: 0.72rem;
             font-weight: 600;
+            color: var(--text-secondary);
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .welcome-text p {
+            font-size: 0.85rem;
+            font-weight: 800;
+            color: #fff;
+            margin: 1px 0 0;
             white-space: nowrap;
-            cursor: pointer;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 110px;
+        }
+
+        .notif-btn {
+            background: rgba(255, 255, 255, 0.05);
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border-subtle);
             transition: all 0.2s ease;
         }
-        .filter-pill i {
-            font-size: 11px;
-        }
-        .filter-pill.active {
-            background-color: #FACC15;
-            color: #000000;
-            border-color: #FACC15;
-            font-weight: 700;
-        }
-
-        .bottom-nav {
-            position: fixed;
-            bottom: 20px; 
-            left: 50%;
-            transform: translateX(-50%);
-            width: 90%;
-            max-width: 400px;
-            background-color: #1a1f33;
-            display: flex;
-            justify-content: space-around; 
-            align-items: center;
-            padding: 8px 5px;
-            border-radius: 50px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            z-index: 1000;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-        }
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-decoration: none !important;
-            color: #7f8c8d;
-            flex: 1;
-            transition: all 0.3s ease;
-        }
-        .nav-item i {
-            font-size: 1.1rem;
-            padding: 6px 15px;
-            border-radius: 20px;
-            transition: all 0.3s ease;
-        }
-        .nav-item span {
-            font-size: 10px;
-            font-weight: 600;
-            margin-top: 2px;
-        }
-        .nav-item.active {
-            color: #FACC15 !important;
-        }
-        .nav-item.active i {
-            background-color: #FACC15 !important;
-            color: #000 !important;
-            padding: 6px 20px;
-        }
-        .profile-card { background-color: var(--bg-secondary); border-radius: 12px; padding: 1rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
-        .profile-avatar { flex-shrink: 0; width: 60px; height: 60px; border-radius: 50%; background-color: #008080; display: flex; justify-content: center; align-items: center; font-weight: 600; font-size: 1.5rem; color: white; }
-        .profile-info h3 { font-size: 1.2rem; font-weight: 600; margin: 0; }
-        .profile-info p { font-size: 0.9rem; color: var(--text-secondary); margin: 0; }
-        .profile-edit-btn { color: var(--accent-secondary); font-weight: 600; text-decoration: none; margin-left: auto; }
-        .profile-menu { display: flex; flex-direction: column; gap: 0.75rem; }
-        .menu-item { background-color: var(--bg-secondary); border-radius: 12px; padding: 1rem; display: flex; align-items: center; text-decoration: none; color: var(--text-primary); }
-        .menu-item .icon { font-size: 1.2rem; color: var(--accent-secondary); width: 30px; margin-right: 0.75rem; text-align: center; }
-        .menu-item span { flex-grow: 1; font-weight: 500; }
-        .menu-item .chevron { color: var(--text-secondary); }
-        .logout-btn { display: block; width: 100%; background-color: var(--accent-red); color: white; text-align: center; padding: 0.9rem; border-radius: 12px; font-weight: 600; font-size: 1.1rem; border: none; margin-top: 2rem; cursor: pointer; }
-        .tournament-tabs { display: flex; justify-content: space-around; background-color: var(--bg-secondary); padding: 5px; border-radius: 8px; margin-bottom: 15px; } .tab-item { color: var(--text-secondary); background: none; border: none; padding: 8px 10px; font-weight: 600; border-radius: 6px; flex-grow: 1; text-align: center; cursor: pointer; } .tab-item.active { background-color: var(--accent-red); color: white; }
-        .tournament-card { background-color: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 12px; margin-bottom: 15px; padding: 1rem; }
-        #globalLoaderEl { background: var(--bg-primary); display: flex; position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9999; justify-content: center; align-items: center; }
-        .fancy-spinner { width: 5rem; height: 5rem; border-radius: 50%; border: 3px solid var(--border-color); border-top-color: var(--accent-primary); animation: spin 0.8s ease-in-out infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .custom-card { background-color: var(--bg-secondary); border-radius: 12px; border: 1px solid var(--border-color); padding: 15px; margin-bottom: 15px; }
-        .form-control { background-color: var(--bg-primary); border: 1px solid var(--border-color); color: var(--text-primary); }
-        
-        .swiper { width: 100%; border-radius: 16px; margin-top: -16px; margin-bottom: 2rem; background-color: var(--bg-secondary); aspect-ratio: 16 / 9; overflow: hidden; }
-        .swiper-slide { text-align: center; font-size: 18px; background: var(--bg-secondary); display: flex; justify-content: center; align-items: center; }
-        .swiper-slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .swiper-pagination-bullet-active { background-color: var(--accent-secondary) !important; }
+        .notif-btn:active { transform: scale(0.92); }
 
         #notif-badge {
             position: absolute;
             top: -4px;
             right: -4px;
-            background: #F94879;
-            color: white;
-            font-size: 10px;
+            background: var(--accent-red);
+            color: #fff;
+            font-size: 9px;
             min-width: 16px;
             height: 16px;
             padding: 0 4px;
             border-radius: 10px;
-            border: 1.5px solid #0C0C27;
+            border: 1.5px solid var(--bg-primary);
             display: none;
             align-items: center;
             justify-content: center;
-            font-weight: 600;
+            font-weight: 800;
         }
 
+        .history-header-btn {
+            background: rgba(251, 191, 36, 0.1);
+            height: 36px;
+            padding: 0 10px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            border: 1px solid var(--border-gold);
+            color: var(--accent-gold);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-decoration: none;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .history-header-btn:active {
+            transform: scale(0.94);
+            background: rgba(251, 191, 36, 0.22);
+        }
+
+        .wallet-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+            padding: 0 10px;
+            height: 36px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.76rem;
+            border: none;
+            color: #090914;
+            text-decoration: none;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.28);
+            transition: transform 0.15s ease;
+        }
+        .wallet-button:active { transform: scale(0.94); }
+        .wallet-button .plus-icon {
+            background: #090914;
+            color: var(--accent-gold);
+            border-radius: 50%;
+            width: 17px;
+            height: 17px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 900;
+            font-size: 11px;
+        }
+
+        /* --- PROMO SLIDER --- */
+        .swiper {
+            width: 100%;
+            border-radius: 20px;
+            margin-top: 2px;
+            margin-bottom: 16px;
+            background: var(--bg-secondary);
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+        }
+        .swiper-slide {
+            text-align: center;
+            font-size: 18px;
+            background: var(--bg-secondary);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .swiper-slide img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .swiper-pagination-bullet { background: rgba(255,255,255,0.45); opacity: 1; }
+        .swiper-pagination-bullet-active {
+            background: var(--accent-gold) !important;
+            width: 18px;
+            border-radius: 6px;
+        }
+
+        /* --- QUICK CARDS --- */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .quick-card {
+            background: linear-gradient(145deg, rgba(26, 26, 54, 0.95), rgba(16, 16, 36, 0.95));
+            padding: 14px 12px;
+            border-radius: 18px;
+            border: 1px solid var(--border-subtle);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+            transition: transform 0.15s ease, border-color 0.2s ease;
+        }
+        .quick-card:active { transform: scale(0.96); }
+        .quick-card.gold { border-color: rgba(251, 191, 36, 0.28); }
+        .quick-card.cyan { border-color: rgba(34, 211, 238, 0.28); }
+
+        .quick-icon-box {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .quick-card.gold .quick-icon-box {
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+        .quick-card.cyan .quick-icon-box {
+            background: rgba(34, 211, 238, 0.12);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+        }
+
+        /* --- MAIN TOURNAMENTS CTA --- */
+        .cta-tournaments {
+            background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 60%, #d97706 100%);
+            color: #090914;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            border-radius: 16px;
+            font-size: 16px;
+            letter-spacing: 0.8px;
+            cursor: pointer;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 26px rgba(245, 158, 11, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transition: transform 0.15s ease;
+        }
+        .cta-tournaments:active { transform: scale(0.97); }
+
+        /* --- SECTION HEADING --- */
+        .live-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .live-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .live-accent-bar {
+            width: 4px;
+            height: 18px;
+            border-radius: 4px;
+            background: linear-gradient(180deg, #fbbf24, #f43f5e);
+        }
+        .live-title {
+            font-weight: 800;
+            font-size: 15.5px;
+            color: #fff;
+            letter-spacing: 0.3px;
+        }
+        .live-view-all {
+            color: var(--accent-gold);
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            background: rgba(251, 191, 36, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(251, 191, 36, 0.25);
+        }
+
+        /* --- COMPACT FILTER PILLS --- */
+        .filter-pills-container {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 2px 2px 6px;
+            margin-bottom: 10px;
+            scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
+        }
+        .filter-pills-container::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(22, 22, 48, 0.92);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 6.5px 10.5px;
+            font-size: 10.8px;
+            font-weight: 700;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+        }
+        .filter-pill i { font-size: 10px; }
+        .filter-pill:active { transform: scale(0.95); }
+        .filter-pill.active {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
+            border-color: #fbbf24;
+            box-shadow: 0 4px 12px rgba(251, 191, 36, 0.24);
+        }
+
+        /* --- TOURNAMENTS CONTAINER --- */
+        .tourney-shell {
+            background: rgba(18, 18, 38, 0.85);
+            border-radius: 22px;
+            padding: 13px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+            contain: layout style;
+        }
+
+        .match-card {
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.15s ease;
+            content-visibility: auto;
+            contain-intrinsic-size: 104px;
+            transform: translateZ(0);
+        }
+        .match-card:active { transform: scale(0.985); }
+
+        .match-title {
+            font-weight: 800;
+            color: #fff;
+            font-size: 13px;
+            line-height: 1.3;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            display: -webkit-box;
+            -webkit-line-clamp: 4;
+            -webkit-box-orient: vertical;
+        }
+
+        /* --- FLOATING GLASS BOTTOM NAV --- */
+        .bottom-nav {
+            position: fixed;
+            bottom: 14px;
+            left: 50%;
+            transform: translate3d(-50%, 0, 0);
+            width: 92%;
+            max-width: 410px;
+            background: rgba(14, 14, 32, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 8px 6px;
+            border-radius: 26px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none !important;
+            color: #64748b;
+            flex: 1;
+            transition: all 0.2s ease;
+        }
+        .nav-item i {
+            font-size: 1.05rem;
+            padding: 6px 16px;
+            border-radius: 16px;
+            transition: all 0.25s ease;
+        }
+        .nav-item span {
+            font-size: 10px;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+        .nav-item.active {
+            color: var(--accent-gold) !important;
+        }
+        .nav-item.active i {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b) !important;
+            color: #090914 !important;
+            padding: 6px 20px;
+            box-shadow: 0 4px 14px rgba(251, 191, 36, 0.35);
+        }
+
+        /* --- PROFILE --- */
+        .profile-menu { display: flex; flex-direction: column; gap: 0.75rem; }
+        .menu-item {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+        }
+        .menu-item .icon { font-size: 1.15rem; color: var(--accent-gold); width: 32px; margin-right: 0.7rem; text-align: center; }
+        .menu-item span { flex-grow: 1; font-weight: 600; font-size: 0.92rem; }
+        .menu-item .chevron { color: var(--text-secondary); font-size: 0.85rem; }
+        .logout-btn {
+            display: block;
+            width: 100%;
+            background: linear-gradient(135deg, #f43f5e, #e11d48);
+            color: #fff;
+            text-align: center;
+            padding: 0.95rem;
+            border-radius: 14px;
+            font-weight: 800;
+            font-size: 0.98rem;
+            border: none;
+            margin-top: 1.6rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(244, 63, 94, 0.28);
+        }
+
+        /* --- INSTANT FIRST-FRAME LOADER --- */
+        #globalLoaderEl {
+            background: #090914;
+            display: flex;
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 99999;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.18s ease;
+        }
+        #globalLoaderEl.is-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* --- FULL BLACK NO INTERNET OVERLAY --- */
         #offlineOverlay {
             position: fixed;
             top: 0;
@@ -170,7 +554,7 @@
             width: 100%;
             height: 100%;
             background-color: #000000;
-            z-index: 100000;
+            z-index: 1000000;
             display: none;
             flex-direction: column;
             justify-content: center;
@@ -208,12 +592,12 @@
         .signal-bar:nth-child(4) { height: 60px; }
         .signal-slash {
             position: absolute;
-            top: 5px;
-            left: 5px;
-            width: 90px;
+            top: 32px;
+            left: -2px;
+            width: 104px;
             height: 4px;
             background-color: #ffffff;
-            transform: rotate(-35deg);
+            transform: rotate(35deg);
             border-radius: 2px;
         }
         .offline-title {
@@ -230,7 +614,7 @@
         .offline-btn {
             background-color: #f0f0f0;
             color: #111111;
-            font-weight: 500;
+            font-weight: 600;
             border: none;
             width: 140px;
             padding: 10px;
@@ -238,9 +622,17 @@
             font-size: 0.95rem;
             cursor: pointer;
         }
+        .offline-btn:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
+
+<div id="globalLoaderEl" style="display:flex; opacity:1;">
+    <iframe src="loading.html" style="width:100%; height:100%; border:none; background:#090914;"></iframe>
+</div>
 
 <div id="offlineOverlay">
     <div class="offline-box">
@@ -253,52 +645,54 @@
         </div>
         <div class="offline-title">No internet connection</div>
         <div class="offline-desc">Check your connection and try again</div>
-        <button class="offline-btn" onclick="window.location.reload()">Retry</button>
+        <button class="offline-btn" id="offlineRetryBtn" onclick="retryNetworkConnection()">Retry</button>
     </div>
 </div>
 
-<div id="updateOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(12, 12, 39, 0.95); z-index: 999999; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center;">
-    <div style="background: #1C1C3A; padding: 30px 20px; border-radius: 20px; border: 1px solid #2a2a4a; max-width: 350px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.8);">
-        <div style="font-size: 50px; color: #FACC15; margin-bottom: 15px;"><i class="fa-solid fa-circle-arrow-up"></i></div>
-        <h3 style="color: #fff; font-weight: 700; font-size: 1.3rem; margin-bottom: 10px;">New Update Available!</h3>
-        <p style="color: #A0A0B8; font-size: 0.9rem; margin-bottom: 20px;" id="updateMsg">A new version of FF GamerZone PK is available. Please update your app to continue enjoying tournaments.</p>
-        <a id="updateLinkBtn" href="#" target="_blank" style="display: block; background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%); color: #000; font-weight: 800; padding: 12px; border-radius: 12px; text-decoration: none; font-size: 1rem; text-transform: uppercase;">Update Now</a>
+<div id="updateOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(9, 9, 20, 0.94); backdrop-filter: blur(8px); z-index: 999999; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px; text-align: center;">
+    <div style="background: #14142c; padding: 30px 22px; border-radius: 22px; border: 1px solid rgba(251, 191, 36, 0.3); max-width: 350px; width: 100%; box-shadow: 0 20px 50px rgba(0,0,0,0.8);">
+        <div style="font-size: 50px; color: #fbbf24; margin-bottom: 14px;"><i class="fa-solid fa-circle-arrow-up"></i></div>
+        <h3 style="color: #fff; font-weight: 800; font-size: 1.25rem; margin-bottom: 10px;">New Update Available!</h3>
+        <p style="color: #94a3b8; font-size: 0.88rem; margin-bottom: 22px;" id="updateMsg">A new version of FF GamerZone PK is available. Please update your app to continue enjoying tournaments.</p>
+        <a id="updateLinkBtn" href="#" target="_blank" style="display: block; background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #090914; font-weight: 900; padding: 13px; border-radius: 14px; text-decoration: none; font-size: 0.95rem; text-transform: uppercase;">Update Now</a>
     </div>
 </div>
 
-<header class="app-header" style="height: 60px; padding: 0 10px;">
+<header class="app-header">
     <div class="header-left">
         <button class="header-back-button" id="headerBackBtn"><i class="fas fa-arrow-left"></i></button>
-        <div class="user-info" id="headerUserInfo" style="gap: 8px;">
-            <img class="user-avatar" id="headerAvatar" src="" style="width: 40px; height: 40px; border-width: 1.5px;">
+        <div class="header-page-title" id="headerPageTitle"></div>
+        <div class="user-info" id="headerUserInfo">
+            <img class="user-avatar" id="headerAvatar" src="">
             <div class="welcome-text">
-                <h2 id="headerWelcomeText" style="font-size: 0.85rem; margin-bottom: -2px;">Welcome,</h2>
-                <p id="headerUserGreeting" style="font-size: 0.75rem; font-weight: 700; color: #A0A0B8;">Guest</p>
+                <h2 id="headerWelcomeText">Welcome ,</h2>
+                <p id="headerUserGreeting">NO NAME</p>
             </div>
         </div>
     </div>
 
-    <div class="header-right" style="display: flex; align-items: center; gap: 8px;">
+    <div class="header-right" style="display: flex; align-items: center; gap: 6px;">
         <div class="notification-wrapper" onclick="resetNotifBadge()" style="position: relative; cursor: pointer;">
-            <div style="background: rgba(255,255,255,0.05); width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1);">
-                <i class="fa-solid fa-bell" style="color: #FACC15; font-size: 1rem;"></i>
+            <div class="notif-btn">
+                <i class="fa-solid fa-bell" style="color: #fbbf24; font-size: 0.95rem;"></i>
             </div>
             <span id="notif-badge"></span>
         </div>
 
-        <a href="wallet.html" class="wallet-button" style="padding: 5px 10px; height: 34px; border-radius: 20px; font-size: 0.8rem; gap: 6px;">
-            <i class="fa-solid fa-wallet" style="font-size: 0.85rem;"></i>
-            <span id="headerChipBalance" style="letter-spacing: 0.5px;">0.00</span>
-            <span class="plus-icon" style="width: 16px; height: 16px; font-size: 10px;">+</span>
+        <a href="balancehistery.html" class="history-header-btn" title="Balance History" aria-label="Balance History">
+            <i class="fa-solid fa-clock-rotate-left"></i>
+            <span>History</span>
+        </a>
+
+        <a href="wallet.html" class="wallet-button">
+            <i class="fa-solid fa-wallet" style="font-size: 0.8rem;"></i>
+            <span id="headerChipBalance" style="letter-spacing: 0.3px;">0.00</span>
+            <span class="plus-icon">+</span>
         </a>
     </div>
 </header>
 
 <main class="main-content">
-    <div id="globalLoaderEl" style="position:fixed; top:0; left:0; width:100%; height:100%; z-index:9999; border:none;">
-        <iframe src="loading.html" style="width:100%; height:100%; border:none;"></iframe>
-    </div>
-
     <section id="login-section" class="section"></section>
     <section id="home-section" class="section"></section>
     <section id="profile-section" class="section"></section>
@@ -358,8 +752,8 @@
     let userProfile = {};
     let appSettings = {};
     let dbListeners = {};
+    let appBootstrapped = false;
 
-    // Filter state variables
     let currentTourneyFilter = 'all';
     let cachedAllTournaments = [];
     let cachedAllRegs = [];
@@ -387,23 +781,36 @@
         });
     }
 
-    const showLoader = (show) => getElement('globalLoaderEl').style.display = show ? 'flex' : 'none';
+    let loaderHideTimer = null;
+    const showLoader = (show) => {
+        const loader = getElement('globalLoaderEl');
+        if (!loader) return;
+        clearTimeout(loaderHideTimer);
+        if (show) {
+            loader.style.display = 'flex';
+            requestAnimationFrame(() => loader.classList.remove('is-hidden'));
+        } else {
+            loader.classList.add('is-hidden');
+            loaderHideTimer = setTimeout(() => {
+                if (loader.classList.contains('is-hidden')) {
+                    loader.style.display = 'none';
+                }
+            }, 180);
+        }
+    };
 
-    // Global function to handle filter pill click
     window.setTournamentFilter = function(filterType, btnElement) {
         currentTourneyFilter = filterType;
-
-        document.querySelectorAll('.filter-pill').forEach(btn => {
-            btn.classList.remove('active');
-        });
-        if (btnElement) {
-            btnElement.classList.add('active');
-        }
-
+        document.querySelectorAll('.filter-pill').forEach(btn => btn.classList.remove('active'));
+        if (btnElement) btnElement.classList.add('active');
         renderFilteredTournaments();
     };
 
-    // Function to render tournaments based on active filter
+    function openTournamentSheet(matchKey) {
+        const url = `tournament.html?match=${encodeURIComponent(matchKey)}&sheet=1`;
+        window.location.href = url;
+    }
+
     function renderFilteredTournaments() {
         const homeList = document.getElementById('homeTournamentList');
         if (!homeList || !auth.currentUser) return;
@@ -412,7 +819,6 @@
 
         const filteredList = cachedAllTournaments.filter(item => {
             if (currentTourneyFilter === 'all') return true;
-
             const t = item.data;
             const modeType = (t.type || "").toLowerCase();
             const matchTitle = (t.title || "").toLowerCase();
@@ -431,14 +837,15 @@
 
         if (filteredList.length === 0) {
             homeList.innerHTML = `
-            <div style="text-align: center; padding: 40px 20px; background: #1c1c3d; border-radius: 15px; border: 1px dashed #444;">
-                <i class="fa-solid fa-trophy" style="font-size: 50px; color: #444; margin-bottom: 15px; display: block;"></i>
-                <div style="color: #666; font-weight: 800; font-size: 14px; text-transform: uppercase;">No Tournaments Available</div>
+            <div style="text-align: center; padding: 38px 20px; background: rgba(22, 22, 48, 0.7); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.12);">
+                <i class="fa-solid fa-trophy" style="font-size: 42px; color: rgba(251, 191, 36, 0.45); margin-bottom: 12px; display: block;"></i>
+                <div style="color: #94a3b8; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px;">No Tournaments Available</div>
             </div>`;
             return;
         }
 
-        homeList.innerHTML = "";
+        const fragment = document.createDocumentFragment();
+
         filteredList.forEach(({ key, data: t }) => {
             let matchPhoto = "https://img.tapimg.com/market/images/154c5520445d4705a6e9a6e114675549.png"; 
             let modeType = (t.type || "").toLowerCase();
@@ -473,110 +880,113 @@
                 let parts = t.mTime.split(':');
                 let hours = parseInt(parts[0]);
                 let minutes = parts[1];
-                
                 if (!isNaN(hours)) {
                     let ampm = hours >= 12 ? 'PM' : 'AM';
                     hours = hours % 12;
-                    hours = hours ? hours : 12; 
-                    
+                    hours = hours ? hours : 12;
                     let cleanMinutes = minutes.replace(/AM|PM|am|pm|\s/g, '');
                     displayTime = hours + ':' + cleanMinutes + ' ' + ampm;
                 }
             }
 
-            let cardBorder = '#2d2d5a';
-            let cardBg = '#1c1c3d';
-            let badgeBg = '#facc15';
-            let badgeColor = '#000';
-            let slotColor = '#fff';
-            let boxBg = '#2a1b4d';
-            let boxBorder = '#4a2b8d';
+            let cardBorder = 'rgba(255, 255, 255, 0.08)';
+            let cardBg = 'linear-gradient(145deg, #1b1b38, #14142b)';
+            let badgeBg = '#fbbf24';
+            let badgeColor = '#090914';
+            let slotColor = '#e2e8f0';
+            let boxBg = 'rgba(251, 191, 36, 0.08)';
+            let boxBorder = 'rgba(251, 191, 36, 0.32)';
             let boxLabel = 'Starts In';
             let boxValue = displayTime;
             let boxValueColor = '#fff';
             let boxSub = (t.mDate || '');
 
             if (isFinished) {
-                cardBorder = 'rgba(255, 77, 77, 0.75)';
-                cardBg = 'rgba(255, 77, 77, 0.08)';
-                badgeBg = '#ff4d4d';
+                cardBorder = 'rgba(244, 63, 94, 0.45)';
+                cardBg = 'linear-gradient(145deg, rgba(244, 63, 94, 0.1), #14142b)';
+                badgeBg = '#f43f5e';
                 badgeColor = '#fff';
-                slotColor = '#ff4d4d';
-                boxBg = 'rgba(255, 77, 77, 0.18)';
-                boxBorder = '#ff4d4d';
+                slotColor = '#fda4af';
+                boxBg = 'rgba(244, 63, 94, 0.14)';
+                boxBorder = 'rgba(244, 63, 94, 0.5)';
                 boxLabel = 'Status';
                 boxValue = 'FINISHED';
-                boxValueColor = '#ff4d4d';
+                boxValueColor = '#fda4af';
                 boxSub = '';
             } else if (isJoinedByUser) {
-                cardBorder = '#22c55e';
-                cardBg = 'rgba(34, 197, 94, 0.14)';
-                badgeBg = '#22c55e';
+                cardBorder = 'rgba(16, 185, 129, 0.65)';
+                cardBg = 'linear-gradient(145deg, rgba(16, 185, 129, 0.14), #14142b)';
+                badgeBg = '#10b981';
                 badgeColor = '#052e16';
-                slotColor = '#4ade80';
-                boxBg = 'rgba(34, 197, 94, 0.22)';
-                boxBorder = '#22c55e';
+                slotColor = '#6ee7b7';
+                boxBg = 'rgba(16, 185, 129, 0.18)';
+                boxBorder = 'rgba(16, 185, 129, 0.6)';
                 boxLabel = 'Status';
                 boxValue = 'JOINED';
-                boxValueColor = '#4ade80';
+                boxValueColor = '#6ee7b7';
                 boxSub = displayTime;
             } else if (isFull) {
-                cardBorder = 'rgba(255, 77, 77, 0.45)';
-                badgeBg = '#ff4d4d';
+                cardBorder = 'rgba(244, 63, 94, 0.35)';
+                badgeBg = '#f43f5e';
                 badgeColor = '#fff';
-                slotColor = '#ff4d4d';
-                boxBg = 'rgba(255, 77, 77, 0.15)';
-                boxBorder = '#ff4d4d';
+                slotColor = '#fda4af';
+                boxBg = 'rgba(244, 63, 94, 0.12)';
+                boxBorder = 'rgba(244, 63, 94, 0.45)';
                 boxLabel = 'Status';
                 boxValue = 'FULL';
-                boxValueColor = '#ff4d4d';
+                boxValueColor = '#fda4af';
                 boxSub = '';
             }
 
-            homeList.innerHTML += `
-            <div onclick="window.location.href='tournament.html'" style="background: ${cardBg}; border-radius: 15px; padding: 12px; display: flex; align-items: center; gap: 12px; border: 1.5px solid ${cardBorder}; cursor: pointer; position: relative; overflow: hidden;">
-                
-                <div style="position: absolute; top: 0; left: 0; background: ${badgeBg}; color: ${badgeColor}; font-size: 8px; font-weight: 900; padding: 2px 8px; border-bottom-right-radius: 8px;">ID: ${t.tourneyNum || '00'}</div>
+            const card = document.createElement('div');
+            card.className = 'match-card';
+            card.style.cssText = `background: ${cardBg}; border: 1px solid ${cardBorder}; box-shadow: 0 8px 20px rgba(0,0,0,0.32);`;
+            card.onclick = () => { openTournamentSheet(matchKey); };
 
-                <img src="${matchPhoto}" style="width: 75px; height: 75px; border-radius: 12px; object-fit: cover; margin-top: 5px;">
+            card.innerHTML = `
+                <div style="position: absolute; top: 0; left: 0; background: ${badgeBg}; color: ${badgeColor}; font-size: 8px; font-weight: 900; padding: 3px 8px; border-bottom-right-radius: 10px; letter-spacing: 0.4px;">ID: ${t.tourneyNum || '00'}</div>
+
+                <img src="${matchPhoto}" loading="lazy" decoding="async" style="width: 72px; height: 72px; border-radius: 14px; object-fit: cover; margin-top: 6px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.12);">
                 
-                <div style="flex: 1;">
-                    <div style="font-weight: 900; color: #fff; font-size: 14px; margin-bottom: 2px; text-transform: uppercase;">${t.title}</div>
+                <div style="flex: 1; min-width: 0;">
+                    <div class="match-title">${t.title || ''}</div>
                     
-                    <div style="display: flex; gap: 8px; margin-bottom: 8px; align-items: center;">
-                         <span style="color: #aaa; font-size: 9px;">${t.type || 'Solo'}</span>
-                         <span style="color: #facc15; font-size: 9px;">•</span>
-                         <span style="color: #aaa; font-size: 9px;">${t.version || 'Map'}</span>
-                         <span style="color: #facc15; font-size: 9px;">•</span>
-                         <span style="color: ${slotColor}; font-size: 9px; font-weight: bold;">Slots: ${joined}/${totalSlots}</span>
+                    <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;">
+                         <span style="color: #94a3b8; font-size: 9.5px; font-weight: 600;">${t.type || 'Solo'}</span>
+                         <span style="color: #fbbf24; font-size: 9px;">•</span>
+                         <span style="color: #94a3b8; font-size: 9.5px; font-weight: 600;">${t.version || 'Map'}</span>
+                         <span style="color: #fbbf24; font-size: 9px;">•</span>
+                         <span style="color: ${slotColor}; font-size: 9.5px; font-weight: 700;">Slots: ${joined}/${totalSlots}</span>
                     </div>
                     
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 8px;">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 7px;">
                         <div>
-                            <div style="color: #888; font-size: 7px; text-transform: uppercase;">Entry</div>
-                            <div style="color: #fff; font-weight: 800; font-size: 10px;">Rs.${t.entryFee}</div>
+                            <div style="color: #64748b; font-size: 7.5px; font-weight: 700; text-transform: uppercase;">Entry</div>
+                            <div style="color: #fff; font-weight: 800; font-size: 10.5px;">Rs.${t.entryFee}</div>
                         </div>
                         
                         ${isPerKillMatch ? `
                         <div>
-                            <div style="color: #888; font-size: 7px; text-transform: uppercase;">Per Kill</div>
-                            <div style="color: #facc15; font-weight: 800; font-size: 10px;">Rs.${t.perKill}</div>
+                            <div style="color: #64748b; font-size: 7.5px; font-weight: 700; text-transform: uppercase;">Per Kill</div>
+                            <div style="color: #fbbf24; font-weight: 800; font-size: 10.5px;">Rs.${t.perKill}</div>
                         </div>` : `
                         <div>
-                            <div style="color: #888; font-size: 7px; text-transform: uppercase;">Winner</div>
-                            <div style="color: #fff; font-weight: 800; font-size: 10px;">Rs.${winPrize}</div>
+                            <div style="color: #64748b; font-size: 7.5px; font-weight: 700; text-transform: uppercase;">Winner</div>
+                            <div style="color: #fbbf24; font-weight: 800; font-size: 10.5px;">Rs.${winPrize}</div>
                         </div>`}
                     </div>
                 </div>
 
-                <div style="background: ${boxBg}; padding: 6px; border-radius: 10px; min-width: 70px; text-align: center; border: 1px solid ${boxBorder};">
-                    <div style="color: #aaa; font-size: 7px; font-weight: bold; text-transform: uppercase;">${boxLabel}</div>
+                <div style="background: ${boxBg}; padding: 8px 6px; border-radius: 12px; min-width: 70px; flex-shrink: 0; text-align: center; border: 1px solid ${boxBorder};">
+                    <div style="color: #94a3b8; font-size: 7px; font-weight: 700; text-transform: uppercase;">${boxLabel}</div>
                     <div style="color: ${boxValueColor}; font-weight: 900; font-size: 10px; margin-top: 2px;">${boxValue}</div>
-                    <div style="color: #facc15; font-size: 7px; margin-top: 2px; font-weight:bold;">${boxSub}</div>
+                    <div style="color: #fbbf24; font-size: 7.5px; margin-top: 2px; font-weight: 700;">${boxSub}</div>
                 </div>
-            </div>
             `;
+            fragment.appendChild(card);
         });
+
+        homeList.replaceChildren(fragment);
     }
 
     function renderPageContent(sectionId) {
@@ -592,52 +1002,45 @@
                 <div class="swiper-pagination"></div>
             </div>
 
-            <div style="display:flex; gap:10px; margin-bottom:15px;">
-                <div onclick="window.location.href='wallet.html'" 
-                     style="flex:1; background: linear-gradient(145deg, #1C1C3A, #161632); padding:14px; border-radius:12px; border:1px solid rgba(250, 204, 21, 0.3); cursor:pointer;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <i class="fa-solid fa-wallet" style="color:#FACC15; font-size:26px;"></i>
-                        <div>
-                            <div style="font-size:10px; color:#aaa; text-transform: uppercase;">Wallet Balance</div>
-                            <div id="walletBalanceHome" style="font-size:16px; font-weight:800; color:#FACC15;">RS. 0</div>
-                        </div>
+            <div class="quick-grid">
+                <div class="quick-card gold" onclick="window.location.href='wallet.html'">
+                    <div class="quick-icon-box">
+                        <i class="fa-solid fa-wallet" style="color:#fbbf24; font-size:20px;"></i>
+                    </div>
+                    <div>
+                        <div style="font-size:9.5px; color:#94a3b8; font-weight:700; text-transform: uppercase;">Wallet Balance</div>
+                        <div id="walletBalanceHome" style="font-size:15px; font-weight:900; color:#fbbf24;">RS. 0</div>
                     </div>
                 </div>
 
-                <div onclick="window.location.href='diamond.html'" 
-                     style="flex:1; background: linear-gradient(145deg, #1C1C3A, #161632); padding:14px; border-radius:12px; border:1px solid rgba(85, 205, 255, 0.3); cursor:pointer;">
-                    <div style="display:flex; align-items:center; gap:10px;">
-                        <svg width="30" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                            <path d="M6 3L3 8L12 21L21 8L18 3H6Z" stroke="#55CDFF" stroke-width="1.8" stroke-linejoin="round"/>
-                            <path d="M3 8H21M12 21L8 8M12 21L16 8M6 3L8 8M18 3L16 8" stroke="#55CDFF" stroke-width="1.2"/>
-                            <path d="M6 3L3 8L12 21L21 8L18 3H6Z" fill="#55CDFF" fill-opacity="0.15"/>
+                <div class="quick-card cyan" onclick="window.location.href='diamond.html'">
+                    <div class="quick-icon-box">
+                        <svg width="24" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 3L3 8L12 21L21 8L18 3H6Z" stroke="#22d3ee" stroke-width="1.8" stroke-linejoin="round"/>
+                            <path d="M3 8H21M12 21L8 8M12 21L16 8M6 3L8 8M18 3L16 8" stroke="#22d3ee" stroke-width="1.2"/>
+                            <path d="M6 3L3 8L12 21L21 8L18 3H6Z" fill="#22d3ee" fill-opacity="0.18"/>
                         </svg>
-                        <div>
-                            <div style="font-weight:800; font-size:14px; color:#FFFFFF;">DIAMONDS</div>
-                            <div style="font-size:10px; color:#55CDFF; font-weight:800; text-transform: uppercase;">TOPUP NOW</div>
-                        </div>
+                    </div>
+                    <div>
+                        <div style="font-weight:800; font-size:13.5px; color:#fff;">DIAMONDS</div>
+                        <div style="font-size:9.5px; color:#22d3ee; font-weight:800; text-transform: uppercase;">Topup Now</div>
                     </div>
                 </div>
             </div>
 
-            <div style="position:relative; padding: 5px 0; margin-bottom:20px;">
-                <div onclick="window.location.href='tournament.html'" 
-                     style="position:relative; z-index:1; background: linear-gradient(135deg, #FACC15 0%, #EAB308 100%); color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border-radius: 14px; font-size: 17px; cursor: pointer; text-transform: uppercase; border: 1px solid rgba(255,255,255,0.4);">
-                    <i class="fa-solid fa-gamepad" style="font-size:20px;"></i>
-                    <span>TOURNAMENTS</span>
-                </div>
+            <div class="cta-tournaments" onclick="window.location.href='tournament.html'">
+                <i class="fa-solid fa-gamepad" style="font-size:20px;"></i>
+                <span>Tournaments</span>
             </div>
 
-            <!-- Live Tournaments Heading (Alag se oopar) -->
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="color: #ff6b00; font-size: 18px;">🔥</span>
-                    <span style="font-weight: 900; font-size: 15px; color: #fff; text-transform: uppercase; letter-spacing: 0.5px;">Live Tournaments</span>
+            <div class="live-header">
+                <div class="live-title-wrap">
+                    <span class="live-accent-bar"></span>
+                    <span class="live-title">Live Tournaments</span>
                 </div>
-                <span onclick="window.location.href='tournament.html'" style="color: #facc15; font-size: 12px; font-weight: bold; cursor: pointer;">Full View <i class="fa-solid fa-chevron-right" style="font-size:10px;"></i></span>
+                <span class="live-view-all" onclick="window.location.href='tournament.html'">Full View <i class="fa-solid fa-chevron-right" style="font-size:9px;"></i></span>
             </div>
 
-            <!-- Filter Pills (Screenshot ki tarah options) -->
             <div class="filter-pills-container">
                 <button class="filter-pill active" onclick="setTournamentFilter('all', this)">
                     <i class="fa-solid fa-border-all"></i> All
@@ -653,13 +1056,13 @@
                 </button>
             </div>
 
-            <!-- Tournaments List Container -->
-            <div style="background: #14142b; border-radius: 20px; padding: 15px; border: 1px solid #2a2a4a;">
+            <div class="tourney-shell">
                 <div id="homeTournamentList" style="display: flex; flex-direction: column; gap: 12px;">
-                    <div style="text-align: center; color: #888; font-size: 12px; padding: 20px;">Searching Matches...</div>
+                    <div style="text-align: center; color: #94a3b8; font-size: 12px; padding: 20px;">Searching Matches...</div>
                 </div>
             </div>
             `;
+            section.innerHTML = content;
 
             if (auth.currentUser) {
                 const uid = auth.currentUser.uid;
@@ -691,22 +1094,23 @@
                     renderFilteredTournaments();
                 });
             }
+            return;
         }
         else if (sectionId === 'profile-section') {
             content = `
             <div style="text-align:center; padding:20px 10px;">
                 <div style="position:relative; display:inline-block;">
                     <img id="bigProfileImg" src="https://via.placeholder.com/120"
-                        style="width:110px; height:110px; border-radius:50%; border:3px solid #FACC15;">
-                    <span style="position:absolute; bottom:6px; right:6px; width:14px; height:14px; background:#00ff00; border-radius:50%; border:2px solid #0C0C27; box-shadow: 0 0 6px #00ff00;"></span>
+                        style="width:110px; height:110px; border-radius:50%; border:3px solid #fbbf24; box-shadow: 0 0 22px rgba(251,191,36,0.28); object-fit:cover;">
+                    <span style="position:absolute; bottom:6px; right:6px; width:14px; height:14px; background:#10b981; border-radius:50%; border:2px solid #090914; box-shadow: 0 0 8px #10b981;"></span>
                 </div>
                 <div style="margin-top:12px;">
-                    <a href="edit.html" style="display:inline-block; padding:6px 18px; border:1.5px solid #FACC15; border-radius:25px; color:#FACC15; font-size:13px; text-decoration:none;">
-                        <i class="fa-solid fa-pen"></i> Edit
+                    <a href="edit.html" style="display:inline-block; padding:7px 20px; border:1px solid rgba(251,191,36,0.5); background:rgba(251,191,36,0.1); border-radius:25px; color:#fbbf24; font-size:12.5px; font-weight:700; text-decoration:none;">
+                        <i class="fa-solid fa-pen"></i> Edit Profile
                     </a>
                 </div>
-                <h2 id="profileEmailText" style="margin-top:15px; color:#FACC15; font-size:14px; word-break:break-all;"></h2>
-                <p id="profileNameText" style="color:#aaa; margin-top:5px; font-size:13px;"></p>
+                <h2 id="profileEmailText" style="margin-top:14px; color:#fbbf24; font-size:14px; font-weight:700; word-break:break-all;"></h2>
+                <p id="profileNameText" style="color:#94a3b8; margin-top:4px; font-size:13px;"></p>
             </div>
             <div class="profile-menu">
                 <a href="wallet.html" class="menu-item"><i class="icon fa-solid fa-wallet"></i><span>My Wallet</span><i class="chevron fa-solid fa-chevron-right"></i></a>
@@ -736,7 +1140,7 @@
         });
         const isHomePage = sectionId === 'home-section';
         getElement('headerUserInfo').style.display = isHomePage ? 'flex' : 'none';
-        getElement('headerBackBtn').style.display = isHomePage ? 'none' : 'block';
+        getElement('headerBackBtn').style.display = isHomePage ? 'none' : 'flex';
         getElement('headerPageTitle').style.display = isHomePage ? 'none' : 'block';
         if (!isHomePage) {
             getElement('headerPageTitle').textContent = sectionId.replace('-section', '').replace(/^\w/, c => c.toUpperCase());
@@ -826,6 +1230,7 @@
     }
 
     async function handleAuthStateChange(user) {
+        if (!navigator.onLine) return;
         showLoader(true);
         detachAllDbListeners(); 
         currentUser = user;
@@ -849,8 +1254,8 @@
             setupRealtimeListeners(user.uid);
             updateNotificationBadge(); 
 
-            showLoader(false); 
             showSection('home-section');
+            showLoader(false); 
         } else {
             userProfile = {};
             showLoader(false);
@@ -967,28 +1372,84 @@
         getElement('headerBackBtn').addEventListener('click', () => showSection('home-section'));
     }
 
-    function checkNetworkStatus() {
+    let isOfflineShown = false;
+    function showOfflineOverlay() {
         const offlineOverlay = getElement('offlineOverlay');
-        if (!navigator.onLine) {
-            if (offlineOverlay) offlineOverlay.style.display = 'flex';
-            showLoader(false);
-        } else {
-            if (offlineOverlay) offlineOverlay.style.display = 'none';
+        if (offlineOverlay) offlineOverlay.style.display = 'flex';
+        isOfflineShown = true;
+        showLoader(false);
+    }
+    function hideOfflineOverlay() {
+        const offlineOverlay = getElement('offlineOverlay');
+        if (offlineOverlay) offlineOverlay.style.display = 'none';
+        isOfflineShown = false;
+    }
+
+    async function verifyRealInternet() {
+        if (!navigator.onLine) return false;
+        try {
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 1600);
+            await fetch(`${firebaseConfig.databaseURL}/.json?shallow=true&_=${Date.now()}`, {
+                cache: 'no-store',
+                signal: controller.signal
+            });
+            clearTimeout(timeoutId);
+            return true;
+        } catch (_) {
+            return false;
         }
     }
 
-    window.addEventListener('online', checkNetworkStatus);
-    window.addEventListener('offline', checkNetworkStatus);
-    
-    document.addEventListener('DOMContentLoaded', async () => {
-        checkNetworkStatus();
-        if (!navigator.onLine) return;
-        if(!auth) return;
+    async function bootstrapAppOnceOnline() {
+        if (appBootstrapped || !auth) return;
+        appBootstrapped = true;
         showLoader(true);
         initializeGlobalEventListeners();
         checkAppVersion();
-        await loadAppSettings(); 
+        await loadAppSettings();
         onAuthStateChanged(auth, handleAuthStateChange);
+    }
+
+    async function checkNetworkStatus() {
+        const online = await verifyRealInternet();
+        if (!online) {
+            showOfflineOverlay();
+            return false;
+        } else {
+            hideOfflineOverlay();
+            await bootstrapAppOnceOnline();
+            if (currentUser) {
+                renderFilteredTournaments();
+            }
+            return true;
+        }
+    }
+
+    window.retryNetworkConnection = async function() {
+        const btn = getElement('offlineRetryBtn');
+        if (btn) {
+            btn.disabled = true;
+            btn.textContent = 'Checking...';
+        }
+        const ok = await checkNetworkStatus();
+        if (!ok && btn) {
+            btn.disabled = false;
+            btn.textContent = 'Retry';
+        }
+    };
+
+    if (!navigator.onLine) showOfflineOverlay();
+    window.addEventListener('online', () => { checkNetworkStatus(); });
+    window.addEventListener('offline', () => { showOfflineOverlay(); });
+
+    setInterval(() => {
+        checkNetworkStatus();
+    }, isOfflineShown ? 2500 : 6000);
+    
+    document.addEventListener('DOMContentLoaded', async () => {
+        showLoader(true);
+        await checkNetworkStatus();
     });
 </script>
 </body>

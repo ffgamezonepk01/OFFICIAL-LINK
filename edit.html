@@ -7,21 +7,26 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root { 
-            --accent: #ffcc00; 
-            --bg: #0F0C29; 
-            --card: #1A1A3C; 
-            --danger: #FF4C60;
+            --accent: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.35);
+            --bg: #090914;
+            --card: linear-gradient(145deg, #1b1b38, #14142b);
+            --input-bg: #0f0f24;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(251, 191, 36, 0.28);
+            --danger: #f59e0b;
         }
 
         /* --- TAP EFFECT REMOVAL --- */
         * {
-            -webkit-tap-highlight-color: transparent; /* Mobile tap color khatam */
-            outline: none !important; /* Blue/Gray outline khatam */
+            -webkit-tap-highlight-color: transparent;
+            outline: none !important;
+            box-sizing: border-box;
         }
 
         body { 
-            background-color: var(--bg); 
-            color: white; 
+            background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 48%, #06060e 100%);
+            color: #f8fafc; 
             font-family: 'Segoe UI', sans-serif; 
             text-align: center; 
             padding: 0; 
@@ -32,55 +37,104 @@
             flex-direction: column;
         }
 
-        .top-bar {
-            display: flex;
-            align-items: center;
-            padding: 10px 15px;
-        }
-
-        .back-btn {
-            background: var(--card);
-            border: 1px solid #333;
-            color: white;
-            padding: 5px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
+        .blur-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 20, 0.58);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            z-index: 10;
         }
 
         .container { 
-            flex: 1;
-            padding: 0 15px 10px 15px; 
+            position: relative;
+            z-index: 20;
+            margin-top: auto;
+            width: 100%;
+            max-height: 92vh;
+            padding: 12px 15px 16px 15px; 
             display: flex;
             flex-direction: column;
-            justify-content: space-between; 
+            justify-content: space-between;
+            gap: 8px;
+            background: linear-gradient(180deg, #1b1b38 0%, #101024 100%);
+            border-top-left-radius: 24px;
+            border-top-right-radius: 24px;
+            border-top: 1.5px solid var(--border-gold);
+            box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.72);
+            overflow-y: auto;
+        }
+
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 2px 4px 4px;
+        }
+
+        .close-btn {
+            background: var(--card);
+            border: 1px solid var(--border-gold);
+            color: var(--accent);
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
         
-        h2 { font-size: 18px; margin: 5px 0; color: var(--accent); letter-spacing: 1px; }
+        h2 { font-size: 18px; margin: 0; color: var(--accent); letter-spacing: 1px; font-weight: 900; }
+
+        .dp-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
 
         .profile-container {
             width: 85px; height: 85px; 
             border-radius: 50%; 
-            border: 3px solid var(--danger); 
+            border: 3px solid var(--accent); 
+            box-shadow: 0 0 16px var(--accent-glow);
             margin: 0 auto; 
             overflow: hidden;
-            background: #000; 
+            background: var(--input-bg); 
             display: flex;
             align-items: center;
             justify-content: center;
+            flex-shrink: 0;
         }
 
         #profile-img { width: 100%; height: 100%; object-fit: cover; display: none; }
         #profile-letter { font-size: 40px; font-weight: 900; color: var(--accent); text-transform: uppercase; }
+
+        #dpEditBtn {
+            background: var(--card);
+            border: 1px solid var(--border-gold);
+            color: var(--accent);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            letter-spacing: 0.4px;
+        }
         
-        .label { display: block; margin: 8px 0 4px 0; font-size: 10px; color: #4ed1ff; font-weight: bold; letter-spacing: 1px; }
+        .label { display: block; margin: 8px 0 4px 0; font-size: 10px; color: #38bdf8; font-weight: bold; letter-spacing: 1px; }
 
         .file-upload-label {
             display: block; width: 85%; max-width: 280px; 
-            margin: 0 auto; padding: 8px;
-            background: #2c3e50; color: white;
-            border-radius: 10px; border: 1px dashed var(--accent);
-            cursor: pointer; font-size: 11px;
+            margin: 0 auto; padding: 9px;
+            background: var(--card); color: #ffffff;
+            border-radius: 12px; border: 1px dashed var(--accent);
+            cursor: pointer; font-size: 11px; font-weight: 700;
         }
         #gallery-input { display: none; }
 
@@ -96,7 +150,7 @@
             position: relative;
             background: var(--card); 
             border-radius: 15px;
-            border: 1px solid #333;
+            border: 1px solid var(--border-gold);
             overflow: hidden;
         }
 
@@ -134,40 +188,250 @@
         }
 
         .grid-avatar { width: 100%; aspect-ratio: 1/1; border-radius: 50%; cursor: pointer; border: 2px solid transparent; object-fit: cover; }
-        .grid-avatar.selected { border-color: #2ecc71; transform: scale(1.05); }
+        .grid-avatar.selected { border-color: #10b981; transform: scale(1.05); }
 
         input#new-name { 
-            width: 85%; max-width: 280px; padding: 12px; border-radius: 10px; 
-            background: var(--card); color: white; border: 1px solid #333; margin: 0 auto; text-align: center;
+            width: 85%; max-width: 280px; padding: 12px; border-radius: 12px; 
+            background: var(--input-bg); color: #ffffff; border: 1px solid var(--border-subtle); margin: 0 auto; text-align: center;
             outline: none; font-size: 13px;
         }
+        input#new-name:focus { border-color: var(--accent); }
 
         .action-btn { 
-            width: 90%; max-width: 300px; padding: 14px; margin: 10px auto; 
-            border: none; border-radius: 12px; background: var(--danger); color: white; 
+            width: 90%; max-width: 300px; padding: 14px; margin: 10px auto 0; 
+            border: none; border-radius: 14px; background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #090914; 
             font-weight: 900; cursor: pointer; text-transform: uppercase;
             font-size: 14px;
+            box-shadow: 0 6px 18px rgba(251, 191, 36, 0.28);
             position: relative;
             z-index: 20;
         }
         
         .avatar-grid::-webkit-scrollbar { display: none; }
+
+        /* --- DP CROP / ADJUST MODAL --- */
+        #cropModal {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 14, 0.86);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 20000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        #cropModal.show { display: flex; }
+
+        .crop-box {
+            width: 100%;
+            max-width: 340px;
+            background: linear-gradient(160deg, #1b1b38, #101024);
+            border: 1.5px solid var(--border-gold);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 18px 42px rgba(0, 0, 0, 0.75);
+        }
+
+        .crop-title {
+            font-size: 14px;
+            font-weight: 900;
+            color: var(--accent);
+            letter-spacing: 0.8px;
+            margin-bottom: 4px;
+        }
+
+        .crop-hint {
+            font-size: 11px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+        }
+
+        .crop-stage {
+            position: relative;
+            width: 240px;
+            height: 240px;
+            margin: 0 auto 14px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid var(--accent);
+            box-shadow: 0 0 22px var(--accent-glow);
+            background: #090914;
+            touch-action: none;
+            cursor: grab;
+        }
+        .crop-stage:active { cursor: grabbing; }
+
+        #cropCanvas {
+            width: 240px;
+            height: 240px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .zoom-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+            color: #38bdf8;
+            font-size: 12px;
+        }
+
+        #zoomSlider {
+            flex: 1;
+            accent-color: var(--accent);
+            cursor: pointer;
+        }
+
+        .crop-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .crop-btn {
+            flex: 1;
+            padding: 11px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 800;
+            font-size: 12px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .crop-cancel {
+            background: var(--input-bg);
+            color: #cbd5e1;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .crop-apply {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
+        }
+
+        /* --- FULL BLACK NO INTERNET OVERLAY --- */
+        #offlineOverlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            z-index: 1000000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
+        }
+        #offlineOverlay.show { display: flex; }
+        .offline-box {
+            background-color: transparent;
+            padding: 20px;
+            max-width: 350px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .offline-icon-wrap {
+            position: relative;
+            width: 100px;
+            height: 70px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 6px;
+        }
+        .signal-bar { width: 8px; background-color: #888888; border-radius: 4px; }
+        .signal-bar:nth-child(1) { height: 25px; }
+        .signal-bar:nth-child(2) { height: 35px; }
+        .signal-bar:nth-child(3) { height: 48px; }
+        .signal-bar:nth-child(4) { height: 60px; }
+        .signal-slash {
+            position: absolute;
+            top: 32px;
+            left: -2px;
+            width: 104px;
+            height: 4px;
+            background-color: #ffffff;
+            transform: rotate(35deg);
+            border-radius: 2px;
+        }
+        .offline-title { font-size: 1.15rem; font-weight: 500; color: #ffffff; margin-bottom: 8px; }
+        .offline-desc { font-size: 0.9rem; color: #aaaaaa; margin-bottom: 25px; }
+        .offline-btn {
+            background-color: #f0f0f0;
+            color: #111111;
+            font-weight: 600;
+            border: none;
+            width: 140px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .offline-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     </style>
 </head>
 <body>
 
-    <div class="top-bar">
-        <button class="back-btn" onclick="history.back()">
-            <i class="fas fa-chevron-left"></i> BACK
-        </button>
+    <div id="offlineOverlay">
+        <div class="offline-box">
+            <div class="offline-icon-wrap">
+                <div class="signal-bar"></div>
+                <div class="signal-bar"></div>
+                <div class="signal-bar"></div>
+                <div class="signal-bar"></div>
+                <div class="signal-slash"></div>
+            </div>
+            <div class="offline-title">No internet connection</div>
+            <div class="offline-desc">Check your connection and try again</div>
+            <button class="offline-btn" id="offlineRetryBtn" onclick="retryNetworkConnection()">Retry</button>
+        </div>
     </div>
 
+    <div id="cropModal">
+        <div class="crop-box">
+            <div class="crop-title">SET DP POSITION</div>
+            <div class="crop-hint">Photo ko drag karke aage-peeche set karein</div>
+            <div class="crop-stage" id="cropStage">
+                <canvas id="cropCanvas" width="240" height="240"></canvas>
+            </div>
+            <div class="zoom-row">
+                <i class="fas fa-search-minus"></i>
+                <input type="range" id="zoomSlider" min="1" max="3" step="0.02" value="1">
+                <i class="fas fa-search-plus"></i>
+            </div>
+            <div class="crop-actions">
+                <button type="button" class="crop-btn crop-cancel" onclick="closeCropModal()">Cancel</button>
+                <button type="button" class="crop-btn crop-apply" onclick="applyCroppedDP()">Apply Crop</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="blur-backdrop" onclick="window.location.href='profile.html'"></div>
+
     <div class="container">
-        <h2>EDIT PROFILE</h2>
+        <div class="sheet-header">
+            <h2>EDIT PROFILE</h2>
+            <button type="button" class="close-btn" onclick="window.location.href='profile.html'" aria-label="Close">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
         
-        <div class="profile-container" id="profile-box">
-            <img id="profile-img" src="" alt="Preview">
-            <span id="profile-letter"></span>
+        <div class="dp-wrap">
+            <div class="profile-container" id="profile-box">
+                <img id="profile-img" src="" alt="Preview">
+                <span id="profile-letter"></span>
+            </div>
+            <button type="button" id="dpEditBtn" onclick="openCropFromCurrentDP()">
+                <i class="fas fa-crop-alt"></i> Edit
+            </button>
         </div>
         
         <div>
@@ -221,6 +485,95 @@
         <button type="button" class="action-btn" onclick="updateProfile()">SAVE CHANGES</button>
     </div>
 
+    <script>
+        // Standalone Network Guard (detects offline & slow connections)
+        (function initOfflineGuard() {
+            const PROBE_URL = "https://ff-tournamint-323ac-default-rtdb.firebaseio.com/.json?shallow=true";
+            let isOfflineShown = false;
+            let consecutiveNetFailures = 0;
+
+            function showOfflineOverlay() {
+                const overlay = document.getElementById("offlineOverlay");
+                if (overlay) overlay.classList.add("show");
+                isOfflineShown = true;
+            }
+
+            function hideOfflineOverlay() {
+                const overlay = document.getElementById("offlineOverlay");
+                if (overlay) overlay.classList.remove("show");
+                isOfflineShown = false;
+                consecutiveNetFailures = 0;
+            }
+
+            async function verifyRealInternet() {
+                if (navigator.onLine === false) return false;
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 3200);
+                try {
+                    await fetch(`${PROBE_URL}&_=${Date.now()}`, {
+                        mode: "no-cors",
+                        cache: "no-store",
+                        signal: controller.signal
+                    });
+                    clearTimeout(timeoutId);
+                    return true;
+                } catch (_) {
+                    clearTimeout(timeoutId);
+                    return false;
+                }
+            }
+
+            async function checkNetworkStatus(forceImmediate = false) {
+                if (navigator.onLine === false) {
+                    showOfflineOverlay();
+                    return false;
+                }
+                const online = await verifyRealInternet();
+                if (!online) {
+                    consecutiveNetFailures++;
+                    if (forceImmediate || isOfflineShown || consecutiveNetFailures >= 1) {
+                        showOfflineOverlay();
+                    }
+                    return false;
+                }
+                hideOfflineOverlay();
+                return true;
+            }
+
+            window.retryNetworkConnection = async function() {
+                const btn = document.getElementById("offlineRetryBtn");
+                if (btn) {
+                    btn.disabled = true;
+                    btn.textContent = "Checking...";
+                }
+                const ok = await checkNetworkStatus(true);
+                if (!ok && btn) {
+                    btn.disabled = false;
+                    btn.textContent = "Retry";
+                }
+            };
+
+            if (navigator.onLine === false) {
+                showOfflineOverlay();
+            } else {
+                checkNetworkStatus(false);
+            }
+
+            window.addEventListener("offline", () => {
+                consecutiveNetFailures = 2;
+                showOfflineOverlay();
+            });
+            window.addEventListener("online", () => {
+                consecutiveNetFailures = 0;
+                checkNetworkStatus(false);
+            });
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden) checkNetworkStatus(false);
+            });
+            setInterval(() => checkNetworkStatus(false), 10000);
+        })();
+    </script>
+
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
@@ -242,6 +595,8 @@
         const pLetter = document.getElementById('profile-letter');
         const nameInput = document.getElementById('new-name');
         const hiddenInput = document.getElementById('selected-avatar-url');
+
+        let pendingGalleryDataUrl = "";
 
         const cachedName = localStorage.getItem('user_name');
         const cachedPic = localStorage.getItem('user_pic');
@@ -298,29 +653,137 @@
             }
         });
 
+        // --- DP CROP / DRAG STATE ---
+        const cropModal = document.getElementById('cropModal');
+        const cropStage = document.getElementById('cropStage');
+        const cropCanvas = document.getElementById('cropCanvas');
+        const cropCtx = cropCanvas.getContext('2d');
+        const zoomSlider = document.getElementById('zoomSlider');
+
+        let cropSourceImg = null;
+        let cropScale = 1;
+        let cropOffsetX = 0;
+        let cropOffsetY = 0;
+        let isDraggingCrop = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+
+        function clampCropOffsets() {
+            if (!cropSourceImg) return;
+            const size = cropCanvas.width;
+            const baseScale = Math.max(size / cropSourceImg.width, size / cropSourceImg.height);
+            const drawW = cropSourceImg.width * baseScale * cropScale;
+            const drawH = cropSourceImg.height * baseScale * cropScale;
+            const maxX = Math.max(0, (drawW - size) / 2);
+            const maxY = Math.max(0, (drawH - size) / 2);
+            cropOffsetX = Math.max(-maxX, Math.min(maxX, cropOffsetX));
+            cropOffsetY = Math.max(-maxY, Math.min(maxY, cropOffsetY));
+        }
+
+        function drawCropCanvas() {
+            if (!cropSourceImg) return;
+            const size = cropCanvas.width;
+            cropCtx.clearRect(0, 0, size, size);
+            clampCropOffsets();
+
+            const baseScale = Math.max(size / cropSourceImg.width, size / cropSourceImg.height);
+            const drawW = cropSourceImg.width * baseScale * cropScale;
+            const drawH = cropSourceImg.height * baseScale * cropScale;
+            const x = (size - drawW) / 2 + cropOffsetX;
+            const y = (size - drawH) / 2 + cropOffsetY;
+
+            cropCtx.drawImage(cropSourceImg, x, y, drawW, drawH);
+        }
+
+        function openCropModal(dataUrl) {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.onload = function() {
+                cropSourceImg = img;
+                cropScale = 1;
+                cropOffsetX = 0;
+                cropOffsetY = 0;
+                zoomSlider.value = "1";
+                drawCropCanvas();
+                cropModal.classList.add('show');
+            };
+            img.onerror = function() {
+                alert("Is image ko crop karne ki permission nahi mili. Gallery se dobara select karein.");
+            };
+            img.src = dataUrl;
+        }
+
+        function openCropFromCurrentDP() {
+            const src = pendingGalleryDataUrl || hiddenInput.value || (pImg.style.display !== "none" ? pImg.src : "");
+            if (!src) {
+                alert("Pehle gallery se photo ya avatar select karein.");
+                return;
+            }
+            openCropModal(src);
+        }
+
+        function closeCropModal() {
+            cropModal.classList.remove('show');
+        }
+
+        function applyCroppedDP() {
+            if (!cropSourceImg) return;
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = 200;
+            outCanvas.height = 200;
+            const outCtx = outCanvas.getContext('2d');
+            outCtx.drawImage(cropCanvas, 0, 0, 200, 200);
+
+            const croppedData = outCanvas.toDataURL('image/jpeg', 0.78);
+            pendingGalleryDataUrl = croppedData;
+            document.querySelectorAll('.grid-avatar').forEach(av => av.classList.remove('selected'));
+            pImg.src = croppedData;
+            pImg.style.display = "block";
+            pLetter.style.display = "none";
+            hiddenInput.value = croppedData;
+            closeCropModal();
+        }
+
+        zoomSlider.addEventListener('input', () => {
+            cropScale = parseFloat(zoomSlider.value) || 1;
+            drawCropCanvas();
+        });
+
+        cropStage.addEventListener('pointerdown', (e) => {
+            isDraggingCrop = true;
+            dragStartX = e.clientX - cropOffsetX;
+            dragStartY = e.clientY - cropOffsetY;
+            cropStage.setPointerCapture(e.pointerId);
+        });
+
+        cropStage.addEventListener('pointermove', (e) => {
+            if (!isDraggingCrop) return;
+            cropOffsetX = e.clientX - dragStartX;
+            cropOffsetY = e.clientY - dragStartY;
+            drawCropCanvas();
+        });
+
+        function stopCropDrag(e) {
+            isDraggingCrop = false;
+            if (e && cropStage.hasPointerCapture && cropStage.hasPointerCapture(e.pointerId)) {
+                cropStage.releasePointerCapture(e.pointerId);
+            }
+        }
+        cropStage.addEventListener('pointerup', stopCropDrag);
+        cropStage.addEventListener('pointercancel', stopCropDrag);
+
         function previewGalleryImage(input) {
             if (input.files && input.files[0]) {
                 const reader = new FileReader();
                 reader.onload = function(e) {
-                    const imgObj = new Image();
-                    imgObj.src = e.target.result;
-                    imgObj.onload = function() {
-                        const canvas = document.createElement('canvas');
-                        const ctx = canvas.getContext('2d');
-                        const maxSize = 200; 
-                        let width = imgObj.width;
-                        let height = imgObj.height;
-                        if (width > height) { if (width > maxSize) { height *= maxSize / width; width = maxSize; } } 
-                        else { if (height > maxSize) { width *= maxSize / height; height = maxSize; } }
-                        canvas.width = width; canvas.height = height;
-                        ctx.drawImage(imgObj, 0, 0, width, height);
-                        const compressedData = canvas.toDataURL('image/jpeg', 0.7);
-                        pImg.src = compressedData;
-                        pImg.style.display = "block";
-                        pLetter.style.display = "none";
-                        hiddenInput.value = compressedData;
-                    };
-                }
+                    const dataUrl = e.target.result;
+                    pendingGalleryDataUrl = dataUrl;
+                    document.querySelectorAll('.grid-avatar').forEach(av => av.classList.remove('selected'));
+                    pImg.src = dataUrl;
+                    pImg.style.display = "block";
+                    pLetter.style.display = "none";
+                    hiddenInput.value = dataUrl;
+                };
                 reader.readAsDataURL(input.files[0]);
             }
         }
@@ -329,6 +792,7 @@
             const avatars = document.querySelectorAll('.grid-avatar');
             avatars.forEach(av => av.classList.remove('selected'));
             element.classList.add('selected');
+            pendingGalleryDataUrl = "";
             pImg.src = element.src;
             pImg.style.display = "block";
             pLetter.style.display = "none";
@@ -392,7 +856,6 @@
 
                 saveUserProfile(user, name, photoUrl, btn);
             }).catch((err) => {
-                // Agar Firebase Rules `users` node ko sabke liye read karne se rokti hain
                 if (err && (err.code === 'PERMISSION_DENIED' || /permission_denied/i.test(err.message || ''))) {
                     alert("Warning: Database rules 'users' list check karne ki ijazat nahi de rahi. Profile save ki ja rahi hai.");
                     saveUserProfile(user, name, photoUrl, btn);

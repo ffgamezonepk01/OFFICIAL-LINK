@@ -6,6 +6,17 @@
     <title>🚨 TERMINAL WARNING - FF GameZone PK 🚨</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
+        :root {
+            --accent: #fbbf24;
+            --accent-glow: rgba(251, 191, 36, 0.35);
+            --bg-primary: #090914;
+            --card-bg: linear-gradient(145deg, #1b1b38, #14142b);
+            --surface-soft: #0f0f24;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(251, 191, 36, 0.32);
+            --alert-red: #f43f5e;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -15,8 +26,8 @@
         }
 
         body {
-            background-color: #0d111d;
-            color: #ffffff;
+            background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 48%, #06060e 100%);
+            color: #f8fafc;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -27,13 +38,13 @@
         .warning-container {
             max-width: 550px;
             width: 100%;
-            background: linear-gradient(145deg, #1a0505, #2d0a0a);
-            border: 2px solid #ff0000;
+            background: var(--card-bg);
+            border: 2px solid var(--border-gold);
             border-radius: 25px;
             padding: 25px;
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.4);
+            box-shadow: 0 0 24px rgba(0, 0, 0, 0.65), 0 0 18px rgba(251, 191, 36, 0.16);
             text-align: center;
-            animation: border-glow 1.5s infinite alternate;
+            animation: border-glow 1.8s infinite alternate;
             position: relative;
         }
 
@@ -42,21 +53,21 @@
             position: absolute;
             top: 20px;
             left: 20px;
-            color: #ffffff;
+            color: var(--accent);
             font-size: 20px;
             cursor: pointer;
             z-index: 10;
-            transition: 0.3s;
+            transition: 0.25s;
         }
 
         .back-arrow:active {
             transform: scale(0.9);
-            color: #ff0000;
+            color: var(--alert-red);
         }
 
         @keyframes border-glow {
-            from { box-shadow: 0 0 10px #ff0000; }
-            to { box-shadow: 0 0 25px #ff4444, 0 0 5px #ffffff; }
+            from { box-shadow: 0 0 12px rgba(251, 191, 36, 0.16); }
+            to { box-shadow: 0 0 24px rgba(251, 191, 36, 0.34), 0 0 8px rgba(244, 63, 94, 0.25); }
         }
 
         .lang-switcher {
@@ -64,43 +75,46 @@
             justify-content: center;
             gap: 10px;
             margin-bottom: 20px;
-            margin-top: 10px; /* Space for arrow */
+            margin-top: 10px;
         }
 
         .lang-btn {
-            background: #2b334d;
-            color: white;
-            border: 1px solid #444;
+            background: var(--surface-soft);
+            color: #cbd5e1;
+            border: 1px solid var(--border-subtle);
             padding: 8px 20px;
             border-radius: 50px;
             font-weight: bold;
             cursor: pointer;
             font-size: 13px;
-            transition: 0.3s;
+            transition: 0.25s;
         }
 
         .lang-btn.active {
-            background: #ff0000;
-            border-color: #ff0000;
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
+            border-color: transparent;
+            box-shadow: 0 0 14px var(--accent-glow);
         }
 
         .icon-box {
             font-size: 50px;
-            color: #ff0000;
+            color: var(--alert-red);
             margin-bottom: 10px;
+            filter: drop-shadow(0 0 12px rgba(244, 63, 94, 0.4));
         }
 
         h1 {
-            color: #ff0000;
+            color: var(--accent);
             font-size: 20px;
             text-transform: uppercase;
             margin-bottom: 5px;
             font-weight: 900;
+            letter-spacing: 0.8px;
         }
 
         .alert-subtitle {
-            color: #8e94a5;
+            color: #94a3b8;
             font-size: 13px;
             margin-bottom: 20px;
             display: block;
@@ -109,17 +123,21 @@
         .content-area {
             text-align: left;
             font-size: 14px;
-            line-height: 1.5;
-            color: #e0e0e0;
+            line-height: 1.55;
+            color: #e2e8f0;
+            background: rgba(9, 9, 20, 0.5);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            padding: 16px;
         }
 
         .section-title {
-            color: #ffcc00;
+            color: var(--accent);
             font-weight: bold;
             margin-top: 15px;
             margin-bottom: 8px;
             display: block;
-            border-left: 3px solid #ff0000;
+            border-left: 3px solid var(--alert-red);
             padding-left: 10px;
             text-transform: uppercase;
         }
@@ -133,42 +151,42 @@
             margin-bottom: 8px;
             padding-left: 20px;
             position: relative;
-            color: #d1d5db;
+            color: #cbd5e1;
         }
 
         .warning-list li::before {
             content: "•";
             position: absolute;
             left: 5px;
-            color: #ff0000;
+            color: var(--accent);
             font-weight: bold;
         }
 
         .footer-text {
             margin-top: 20px;
             font-style: italic;
-            color: #ff4444;
+            color: #fb7185;
             font-size: 13px;
-            border-top: 1px solid #441111;
+            border-top: 1px solid var(--border-subtle);
             padding-top: 15px;
         }
 
         .back-btn {
             margin-top: 20px;
-            background-color: #ffffff;
-            color: #000;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
             border: none;
-            padding: 12px;
+            padding: 13px;
             border-radius: 12px;
-            font-weight: bold;
+            font-weight: 800;
             cursor: pointer;
             width: 100%;
             text-transform: uppercase;
-            transition: 0.3s;
+            transition: 0.25s;
+            box-shadow: 0 8px 20px var(--accent-glow);
         }
 
         .back-btn:active {
-            background-color: #ffcc00;
             transform: scale(0.98);
         }
 
@@ -178,7 +196,7 @@
         }
         .rtl .section-title {
             border-left: none;
-            border-right: 3px solid #ff0000;
+            border-right: 3px solid var(--alert-red);
             padding-left: 0;
             padding-right: 10px;
         }
@@ -205,7 +223,7 @@
         <div class="icon-box">
             <i class="fas fa-exclamation-triangle"></i>
         </div>
-        
+
         <h1 id="mainTitle">SHADEED WARNING</h1>
         <span class="alert-subtitle" id="subTitle">ZERO TOLERANCE POLICY</span>
 
@@ -290,14 +308,14 @@
             data.list2.forEach(item => html += `<li>${item}</li>`);
             html += `</ul>`;
 
-            html += `<p style="margin-top:10px; color:#ffcc00;">${data.remind}</p>`;
+            html += `<p style="margin-top:10px; color:var(--accent);">${data.remind}</p>`;
             html += `<p class="footer-text">${data.footer}</p>`;
 
             content.innerHTML = html;
 
             document.querySelectorAll('.lang-btn').forEach(btn => {
                 btn.classList.remove('active');
-                if(btn.innerText.toLowerCase().includes(lang === 'en' ? 'english' : 'اردو')) {
+                if (btn.innerText.toLowerCase().includes(lang === 'en' ? 'english' : 'اردو')) {
                     btn.classList.add('active');
                 }
             });

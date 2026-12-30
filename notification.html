@@ -4,36 +4,56 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Notifications - FF GameZone PK</title>
-<link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0C0C27;
-            --bg-secondary: #1C1C3A;
-            --accent-yellow: #FACC15;
-            --accent-red: #F94879;
-            --accent-blue: #3b82f6; 
-            --accent-green: #2ecc71; 
-            --text-primary: #FFFFFF;
-            --text-secondary: #A0A0B8;
-            --border-color: #2a2a4a;
+            --bg-primary: #090914;
+            --bg-secondary: linear-gradient(145deg, #1b1b38, #14142b);
+            --accent-yellow: #fbbf24;
+            --accent-red: #f43f5e;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-purple: #a78bfa;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(251, 191, 36, 0.28);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-        body { background-color: var(--bg-primary); color: var(--text-primary); }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; -webkit-tap-highlight-color: transparent; }
+        body {
+            background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 48%, #06060e 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            inset: -25%;
+            background:
+                radial-gradient(circle at 20% 18%, rgba(26, 24, 59, 0.85) 0%, transparent 45%),
+                radial-gradient(circle at 82% 76%, rgba(251, 191, 36, 0.12) 0%, transparent 48%);
+            filter: blur(48px);
+            pointer-events: none;
+            z-index: 0;
+        }
 
         /* Header */
         .header {
             display: flex; align-items: center; padding: 15px;
-            background: var(--bg-secondary); border-bottom: 1px solid var(--border-color);
+            background: rgba(15, 15, 36, 0.9); backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-gold);
             position: sticky; top: 0; z-index: 100;
         }
-        .back-btn { background: none; border: none; color: white; font-size: 1.2rem; margin-right: 15px; cursor: pointer; }
+        .back-btn { background: none; border: none; color: var(--accent-yellow); font-size: 1.2rem; margin-right: 15px; cursor: pointer; }
 
         /* Notification List */
-        .notif-container { padding: 15px; }
-        
+        .notif-container { padding: 15px; position: relative; z-index: 1; }
+
         .notif-card {
             background: var(--bg-secondary);
             border-radius: 15px;
@@ -42,12 +62,14 @@
             border: 1px solid var(--border-color);
             display: flex;
             gap: 15px;
-            transition: 0.3s;
+            transition: 0.25s;
             cursor: pointer;
             position: relative;
             overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
         }
-        
+        .notif-card:active { transform: scale(0.99); }
+
         .notif-card::before {
             content: ''; position: absolute; left: 0; top: 0; height: 100%; width: 4px;
             background: var(--accent-yellow);
@@ -56,50 +78,37 @@
         .notif-card.withdraw::before { background: var(--accent-red); }
         .notif-card.support::before { background: var(--accent-blue); }
         .notif-card.room::before { background: var(--accent-green); }
-        .notif-card.wallet::before { background: var(--accent-yellow); } /* Wallet bar color */
+        .notif-card.wallet::before { background: var(--accent-yellow); }
+        .notif-card.refund::before { background: var(--accent-purple); }
 
         .notif-icon {
             width: 45px; height: 45px; border-radius: 50%;
-            background: rgba(250, 204, 21, 0.1);
+            background: rgba(251, 191, 36, 0.14);
             display: flex; align-items: center; justify-content: center;
             color: var(--accent-yellow); font-size: 1.3rem; flex-shrink: 0;
         }
 
-        .withdraw .notif-icon {
-            background: rgba(249, 72, 121, 0.1);
-            color: var(--accent-red);
-        }
-
-        .support .notif-icon {
-            background: rgba(59, 130, 246, 0.1);
-            color: var(--accent-blue);
-        }
-
-        .room .notif-icon {
-            background: rgba(46, 204, 113, 0.1);
-            color: var(--accent-green);
-        }
-
-        .wallet .notif-icon {
-            background: rgba(250, 204, 21, 0.1);
-            color: var(--accent-yellow);
-        }
+        .withdraw .notif-icon { background: rgba(244, 63, 94, 0.14); color: var(--accent-red); }
+        .support .notif-icon { background: rgba(56, 189, 248, 0.14); color: var(--accent-blue); }
+        .room .notif-icon { background: rgba(16, 185, 129, 0.14); color: var(--accent-green); }
+        .wallet .notif-icon { background: rgba(251, 191, 36, 0.14); color: var(--accent-yellow); }
+        .refund .notif-icon { background: rgba(167, 139, 250, 0.16); color: var(--accent-purple); }
 
         .notif-content { flex-grow: 1; }
-        .notif-content h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+        .notif-content h3 { font-size: 14px; font-weight: 700; margin-bottom: 4px; color: var(--text-primary); }
         .notif-content p { font-size: 12px; color: var(--text-secondary); line-height: 1.5; }
-        .notif-time { font-size: 10px; color: #555; margin-top: 8px; display: block; font-weight: 600; }
+        .notif-time { font-size: 10px; color: #64748b; margin-top: 8px; display: block; font-weight: 600; }
 
         /* Empty State */
-        .empty-state { text-align: center; margin-top: 100px; padding: 20px; }
-        .empty-state i { font-size: 5rem; color: var(--bg-secondary); margin-bottom: 15px; }
+        .empty-state { text-align: center; margin-top: 100px; padding: 20px; position: relative; z-index: 1; }
+        .empty-state i { font-size: 5rem; color: #1e1e3f; margin-bottom: 15px; }
         .empty-state p { color: var(--text-secondary); font-size: 14px; }
 
         #loader {
-            display: flex; justify-content: center; padding: 50px;
+            display: flex; justify-content: center; padding: 50px; position: relative; z-index: 1;
         }
         .spinner {
-            width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1);
+            width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.08);
             border-top: 4px solid var(--accent-yellow); border-radius: 50%;
             animation: spin 1s linear infinite;
         }
@@ -110,7 +119,7 @@
 
     <div class="header">
         <button class="back-btn" onclick="window.history.back()"><i class="fas fa-arrow-left"></i></button>
-        <h2 style="font-size: 18px; font-weight: 700;">Announcements</h2>
+        <h2 style="font-size: 18px; font-weight: 700; color: var(--accent-yellow);">Announcements</h2>
     </div>
 
     <div id="loader"><div class="spinner"></div></div>
@@ -143,16 +152,50 @@
             }
         });
 
+        function toTimestamp(rawTime) {
+            if (!rawTime) return 0;
+            if (typeof rawTime === 'number') return rawTime;
+            const parsed = Date.parse(rawTime);
+            return Number.isNaN(parsed) ? 0 : parsed;
+        }
+
+        function mapRefundEntry(key, val, sourceTag) {
+            if (!val || typeof val !== 'object') return null;
+            const text = `${val.title || ''} ${val.type || ''} ${val.status || ''} ${val.reason || ''} ${val.message || ''} ${val.note || ''}`.toLowerCase();
+            const isRefund = sourceTag === 'refund' || text.includes('refund') || text.includes('refound');
+            if (!isRefund) return null;
+
+            const amount = val.amount ?? val.refundAmount ?? val.coins ?? '';
+            const amountText = amount !== '' ? `PKR ${amount}` : '';
+            const title = val.title || 'Refund Received';
+            const message = val.message || val.reason || val.note || `Admin sent a refund${amountText ? ` of ${amountText}` : ''}.`;
+            const time = val.time || val.timestamp || val.createdAt || val.date || Date.now();
+
+            return {
+                id: `${sourceTag}_${key}`,
+                title,
+                message,
+                type: 'refund',
+                link: 'balancehistery.html',
+                time
+            };
+        }
+
         function loadUserNotifications(uid) {
-            const notifRef = ref(db, 'notifications/' + uid);
-            
-            onValue(notifRef, (snapshot) => {
+            let latestNotifs = [];
+            let latestRefunds = [];
+            let loadedSources = 0;
+
+            const renderCombined = () => {
+                if (loadedSources < 2) return;
                 document.getElementById('loader').style.display = 'none';
                 const list = document.getElementById('notifList');
                 list.style.display = 'block';
                 list.innerHTML = "";
 
-                if (!snapshot.exists()) {
+                const merged = [...latestNotifs, ...latestRefunds].sort((a, b) => toTimestamp(b.time) - toTimestamp(a.time));
+
+                if (!merged.length) {
                     list.innerHTML = `
                         <div class="empty-state">
                             <i class="fas fa-bell-slash"></i>
@@ -161,56 +204,109 @@
                     return;
                 }
 
-                const data = snapshot.val();
-                const sortedNotifs = Object.entries(data).reverse();
-
-                sortedNotifs.forEach(([key, val]) => {
+                merged.forEach((val) => {
                     const card = document.createElement('div');
-                    
-                    // Logic to detect notification type
-                    const isWalletUpdate = val.title.toLowerCase().includes('wallet');
-                    const isRoomNotif = val.title.toLowerCase().includes('room');
-                    const isSupport = val.title.toLowerCase().includes('support') || (val.link && val.link.includes('support'));
-                    const isWithdraw = val.type === 'withdraw' || val.title.toLowerCase().includes('withdraw');
+                    const titleLower = String(val.title || '').toLowerCase();
+                    const typeLower = String(val.type || '').toLowerCase();
+                    const linkLower = String(val.link || '').toLowerCase();
 
-                    // Set class for styling
-                    if(isWalletUpdate) card.className = 'notif-card wallet';
-                    else if(isRoomNotif) card.className = 'notif-card room';
-                    else if(isSupport) card.className = 'notif-card support';
-                    else if(isWithdraw) card.className = 'notif-card withdraw';
+                    const isRefund = typeLower === 'refund' || titleLower.includes('refund') || titleLower.includes('refound') || linkLower.includes('balancehistery');
+                    const isWalletUpdate = titleLower.includes('wallet');
+                    const isRoomNotif = titleLower.includes('room');
+                    const isSupport = titleLower.includes('support') || linkLower.includes('support');
+                    const isWithdraw = typeLower === 'withdraw' || titleLower.includes('withdraw');
+
+                    if (isRefund) card.className = 'notif-card refund';
+                    else if (isWalletUpdate) card.className = 'notif-card wallet';
+                    else if (isRoomNotif) card.className = 'notif-card room';
+                    else if (isSupport) card.className = 'notif-card support';
+                    else if (isWithdraw) card.className = 'notif-card withdraw';
                     else card.className = 'notif-card';
-                    
-                    // Click logic
+
                     card.onclick = () => {
-                        if (isRoomNotif) {
+                        if (isRefund) {
+                            window.location.href = "balancehistery.html";
+                        } else if (isRoomNotif) {
                             window.location.href = "tournament.html";
-                        } else if (isSupport || val.link === "support.html") {
+                        } else if (isSupport || linkLower === "support.html") {
                             window.location.href = "support.html";
                         } else {
                             window.location.href = "wallet.html";
                         }
                     };
 
-                    // Icon Selection
-                    let iconClass = 'fa-bell'; 
-                    if (isWalletUpdate) iconClass = 'fa-wallet'; // Wallet icon
+                    let iconClass = 'fa-bell';
+                    if (isRefund) iconClass = 'fa-rotate-left';
+                    else if (isWalletUpdate) iconClass = 'fa-wallet';
                     else if (isRoomNotif) iconClass = 'fa-gamepad';
                     else if (isSupport) iconClass = 'fa-headset';
                     else if (isWithdraw) iconClass = 'fa-hand-holding-dollar';
-                    
+
                     const timeStr = val.time ? new Date(val.time).toLocaleString() : new Date().toLocaleString();
 
                     card.innerHTML = `
                         <div class="notif-icon"><i class="fas ${iconClass}"></i></div>
                         <div class="notif-content">
-                            <h3>${val.title}</h3>
-                            <p>${val.message}</p>
+                            <h3>${val.title || 'Announcement'}</h3>
+                            <p>${val.message || ''}</p>
                             <span class="notif-time">${timeStr}</span>
                         </div>
                     `;
                     list.appendChild(card);
                 });
+            };
+
+            onValue(ref(db, 'notifications/' + uid), (snapshot) => {
+                latestNotifs = [];
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.entries(data).forEach(([key, val]) => {
+                        if (val && typeof val === 'object') {
+                            latestNotifs.push({ id: `notif_${key}`, ...val });
+                        }
+                    });
+                }
+                loadedSources = Math.max(loadedSources, 1);
+                if (loadedSources >= 2) renderCombined();
             });
+
+            const collectHistory = (path, sourceTag) => {
+                let done = false;
+                onValue(ref(db, `${path}/${uid}`), (snapshot) => {
+                    const bucket = [];
+                    if (snapshot.exists()) {
+                        Object.entries(snapshot.val()).forEach(([key, val]) => {
+                            const mapped = mapRefundEntry(key, val, sourceTag);
+                            if (mapped) bucket.push(mapped);
+                        });
+                    }
+                    if (sourceTag === 'history') {
+                        latestRefunds = [
+                            ...bucket,
+                            ...latestRefunds.filter(item => !item.id.startsWith('history_'))
+                        ];
+                    } else {
+                        latestRefunds = [
+                            ...bucket,
+                            ...latestRefunds.filter(item => !item.id.startsWith('tx_'))
+                        ];
+                    }
+                    if (!done) {
+                        done = true;
+                        loadedSources++;
+                    }
+                    renderCombined();
+                }, () => {
+                    if (!done) {
+                        done = true;
+                        loadedSources++;
+                    }
+                    renderCombined();
+                });
+            };
+
+            collectHistory('balanceHistory', 'history');
+            collectHistory('transactions', 'tx');
         }
     </script>
 </body>

@@ -114,6 +114,65 @@
         }
 
         .empty-msg { text-align: center; margin-top: 50px; color: #666; font-weight: bold; }
+
+        /* Custom Delete Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            z-index: 2000;
+        }
+        .modal-overlay.show {
+            display: flex;
+        }
+        .modal-box {
+            width: 100%;
+            max-width: 330px;
+            background: var(--card);
+            border: 1px solid #333;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+        .modal-icon {
+            font-size: 30px;
+            color: var(--danger);
+            margin-bottom: 10px;
+        }
+        .modal-text {
+            font-size: 14px;
+            color: #eee;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .modal-btn {
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 14px;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .modal-btn-cancel {
+            background: #2c2c2c;
+            color: #fff;
+        }
+        .modal-btn-confirm {
+            background: var(--danger);
+            color: #fff;
+        }
     </style>
 </head>
 <body>
@@ -127,6 +186,18 @@
 
     <div id="myRoomsList">
         <p class="empty-msg">Loading instant...</p>
+    </div>
+
+    <!-- Custom Delete Confirmation Modal -->
+    <div id="deleteModal" class="modal-overlay">
+        <div class="modal-box">
+            <div class="modal-icon"><i class="fas fa-trash-alt"></i></div>
+            <p class="modal-text">Kya aap is tournament ko apni list se delete karna chahte hain?</p>
+            <div class="modal-actions">
+                <button type="button" class="modal-btn modal-btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button type="button" class="modal-btn modal-btn-confirm" onclick="confirmDeleteRoom()">OK / Delete</button>
+            </div>
+        </div>
     </div>
 
     <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
@@ -147,6 +218,7 @@
         const db = firebase.database();
 
         let currentUid = null;
+        let pendingDeleteRegId = null;
 
         firebase.auth().onAuthStateChanged(user => {
             if (user) { 
@@ -191,10 +263,25 @@
             return now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
         }
 
+        // Open custom modal instead of native confirm()
         function deleteRoomCard(regId) {
             if (!currentUid) return;
-            if (!confirm("Kya aap is tournament ko apni list se delete karna chahte hain?")) return;
+            pendingDeleteRegId = regId;
+            document.getElementById('deleteModal').classList.add('show');
+        }
 
+        function closeDeleteModal() {
+            pendingDeleteRegId = null;
+            document.getElementById('deleteModal').classList.remove('show');
+        }
+
+        function confirmDeleteRoom() {
+            if (!currentUid || !pendingDeleteRegId) {
+                closeDeleteModal();
+                return;
+            }
+
+            const regId = pendingDeleteRegId;
             const saved = getSavedRooms(currentUid);
             delete saved[regId];
             localStorage.setItem(getStorageKey(currentUid), JSON.stringify(saved));
@@ -205,6 +292,7 @@
                 localStorage.setItem(getDeletedKey(currentUid), JSON.stringify(deletedIds));
             }
 
+            closeDeleteModal();
             renderSavedRooms(currentUid);
         }
 

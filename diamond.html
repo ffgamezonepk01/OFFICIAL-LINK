@@ -2,163 +2,347 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Diamond Store</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <style>
-body {
-    font-family: Arial, sans-serif;
-    background: #000;
-    margin: 0;
-    color: #fff;
-    padding-bottom: 80px;
+:root {
+    --bg-primary: #090914;
+    --bg-card: linear-gradient(145deg, #1b1b38, #14142b);
+    --input-bg: #0f0f24;
+    --accent-gold: #fbbf24;
+    --accent-glow: rgba(251, 191, 36, 0.35);
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-gold: rgba(251, 191, 36, 0.28);
+    --text-muted: #94a3b8;
 }
 
-/* 🔙 TOP NAVIGATION BAR */
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 48%, #06060e 100%);
+    margin: 0;
+    color: #f8fafc;
+    padding-bottom: 84px;
+    min-height: 100vh;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* TOP NAVIGATION BAR */
 .top-nav {
     display: flex;
     align-items: center;
-    padding: 15px;
-    background: #0F0C29;
-    gap: 15px;
-    border-bottom: 1px solid #333;
+    justify-content: space-between;
+    padding: 14px 16px;
+    background: rgba(9, 9, 20, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    gap: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+.top-nav-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
 }
 .back-btn {
     cursor: pointer;
-    width: 24px;
-    height: 24px;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid var(--border-gold);
     display: flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
 }
-.back-btn img { width: 100%; filter: invert(1); }
+.back-btn img { width: 18px; filter: invert(1); }
 .nav-title {
-    font-size: 18px;
-    font-weight: bold;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    color: #fff;
+    gap: 7px;
+    color: #ffffff;
+    white-space: nowrap;
 }
-.diamond-logo { width: 22px; height: 22px; }
+.diamond-logo { width: 20px; height: 20px; filter: drop-shadow(0 0 8px var(--accent-glow)); }
 
-/* TOP BANNER */
-.banner img { width: 100%; display: block; }
-.sub-banner img { width: 100%; display: block; margin-top: 5px; border-radius: 10px; }
+.wallet-chip {
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    padding: 0 12px;
+    height: 36px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 12.5px;
+    color: #090914;
+    box-shadow: 0 4px 14px rgba(251, 191, 36, 0.28);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.wallet-chip i { font-size: 13px; }
 
-/* 📜 HISTORY SECTION */
+/* ONE-WAY LEFT-SCROLLING SLIDERS */
+.slider-box {
+    position: relative;
+    overflow: hidden;
+    background: #0d0d1f;
+    border: 1px solid var(--border-subtle);
+    touch-action: pan-y;
+}
+.slider-box.big-slider {
+    margin: 12px 15px 0;
+    aspect-ratio: 16 / 9;
+    max-height: 225px;
+    border-radius: 16px;
+    border-color: var(--border-gold);
+}
+.slider-box.small-slider {
+    margin: 12px 15px 0;
+    aspect-ratio: 4.5 / 1;
+    min-height: 76px;
+    max-height: 102px;
+    border-radius: 14px;
+    background: #141224;
+}
+.slider-track {
+    display: flex;
+    height: 100%;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+}
+.slider-track.no-anim {
+    transition: none !important;
+}
+.slide-item {
+    min-width: 100%;
+    width: 100%;
+    height: 100%;
+    flex-shrink: 0;
+}
+.big-slider .slide-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+.small-slider .slide-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+.no-slider-msg {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: lowercase;
+}
+.slider-dots {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 5px;
+    z-index: 5;
+}
+.slider-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.45);
+    transition: width 0.25s ease, background 0.25s ease;
+}
+.slider-dot.active {
+    width: 16px;
+    background: var(--accent-gold);
+}
+
+/* HISTORY SECTION */
 .history-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 10px 15px;
-    background: #111;
-    margin: 10px 15px;
-    border-radius: 10px;
-    border: 1px dashed #4ed1ff;
+    padding: 12px 15px;
+    background: var(--bg-card);
+    margin: 14px 15px;
+    border-radius: 14px;
+    border: 1px dashed var(--border-gold);
     cursor: pointer;
+    font-weight: 800;
+    font-size: 13.5px;
 }
-.history-header img { width: 25px; height: 25px; }
+.history-header img { width: 24px; height: 24px; }
 #historyContent {
     display: none;
     margin: 0 15px 15px;
-    background: #111;
-    padding: 10px;
-    border-radius: 10px;
+    background: #101024;
+    padding: 12px;
+    border-radius: 14px;
     max-height: 250px;
     overflow-y: auto;
-    border: 1px solid #333;
+    border: 1px solid var(--border-subtle);
 }
 .history-item {
-    background: #1a1a1a;
-    padding: 10px;
-    border-radius: 8px;
+    background: var(--bg-card);
+    padding: 11px 12px;
+    border-radius: 10px;
     margin-bottom: 8px;
-    border-left: 4px solid #f1c40f;
+    border-left: 4px solid var(--accent-gold);
+    border-top: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
     font-size: 13px;
 }
-.history-item.rejected-history {
-    border-left-color: #e74c3c !important;
-}
-.status-pending { color: #f1c40f; font-weight: bold; }
-.status-success { color: #2ecc71; font-weight: bold; }
-.status-rejected { color: #e74c3c; font-weight: bold; }
+.history-item.rejected-history { border-left-color: #f43f5e !important; }
+.status-pending { color: var(--accent-gold); font-weight: bold; }
+.status-success { color: #10b981; font-weight: bold; }
+.status-rejected { color: #fb7185; font-weight: bold; }
 
-/* 🔐 LOGIN / ACCOUNT */
+/* LOGIN / ACCOUNT */
 .login-box {
-    background: #111;
+    background: var(--bg-card);
     margin: 15px;
-    padding: 15px;
-    border-radius: 12px;
-    border: 1px solid #333;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--border-gold);
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
 }
 .login-header { display: flex; align-items: center; gap: 10px; }
-.step { background: red; padding: 6px 12px; border-radius: 8px; font-weight: bold; }
-.action { margin-left: auto; color: red; cursor: pointer; }
-.form-box { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
-.form-box input { padding: 12px; border-radius: 10px; border: none; background: #222; color: #fff; }
-.form-box button { background: red; color: #fff; border: none; padding: 12px; border-radius: 10px; cursor: pointer; }
-.account-info { margin-top: 10px; }
+.step {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #090914;
+    padding: 5px 11px;
+    border-radius: 9px;
+    font-weight: 900;
+    font-size: 13px;
+}
+.action { margin-left: auto; color: var(--accent-gold); font-weight: 800; font-size: 13px; cursor: pointer; }
+.form-box { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.form-box input {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--input-bg);
+    color: #ffffff;
+    outline: none;
+}
+.form-box input:focus { border-color: var(--accent-gold); }
+.form-box button {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #090914;
+    font-weight: 900;
+    border: none;
+    padding: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+.account-info { margin-top: 12px; font-size: 13.5px; line-height: 1.7; color: #e2e8f0; }
 
 /* CONTAINER & GRID */
 .container { padding: 15px; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.box { background: #111; border-radius: 12px; padding: 15px; text-align: center; border: 1px solid #333; cursor: pointer; }
-.box.selected { border: 2px solid red !important; box-shadow: 0 0 15px rgba(255, 0, 0, 0.5); }
-.price { color: #00ff99; font-weight: bold; margin-top: 5px; }
-.title { margin: 20px 0 10px; font-size: 20px; font-weight: bold; }
-.deals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.card { background: #111; border-radius: 12px; padding: 8px; border: 1px solid #333; cursor: pointer; }
-.card.selected { border: 2px solid red !important; box-shadow: 0 0 15px rgba(255, 0, 0, 0.5); }
-.card img { width: 100%; border-radius: 10px; }
-.card p { margin: 8px 0 4px; text-align: center; }
-
-/* ❌ STORE UNAVAILABLE FULL SCREEN MESSAGE */
-#storeClosedScreen {
-    display: none;
+.box {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 14px 10px;
     text-align: center;
-    padding: 60px 20px;
-    background: #111;
-    margin: 15px;
-    border-radius: 12px;
-    border: 1px solid #333;
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
-#storeClosedScreen img {
-    width: 90px;
-    height: 90px;
-    margin-bottom: 20px;
-    animation: pulse 1.5s infinite;
+.box.selected { border: 2px solid var(--accent-gold) !important; box-shadow: 0 0 16px var(--accent-glow); }
+.price { color: #10b981; font-weight: 800; margin-top: 6px; font-size: 13px; }
+.title { margin: 22px 0 12px; font-size: 18px; font-weight: 900; color: #ffffff; letter-spacing: 0.4px; }
+.deals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.card {
+    background: var(--bg-card);
+    border-radius: 14px;
+    padding: 9px;
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
 }
-#storeClosedScreen h2 {
-    color: #e74c3c;
-    font-size: 24px;
-    margin: 0;
-    font-weight: bold;
+.card.selected { border: 2px solid var(--accent-gold) !important; box-shadow: 0 0 16px var(--accent-glow); }
+.card img { width: 100%; border-radius: 10px; }
+.card p { margin: 8px 0 4px; text-align: center; font-weight: 700; font-size: 13px; }
+
+/* TOURNAMENT.HTML STYLE BOTTOM EMPTY STATE */
+#storeEmptyBottom {
+    display: none;
+    margin: 24px 15px 18px;
+    padding: 16px;
+    border-radius: 22px;
+    background: #141926;
+    border: 1px solid rgba(255, 255, 255, 0.06);
 }
-@keyframes pulse {
-    0% { transform: scale(1); }
-    50% { transform: scale(1.1); }
-    100% { transform: scale(1); }
+#storeEmptyBottom .empty-inner-box {
+    background: #1b1b1d;
+    border: 1.5px dashed rgba(255, 255, 255, 0.22);
+    border-radius: 18px;
+    padding: 46px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    text-align: center;
+}
+#storeEmptyBottom .empty-diamond-icon {
+    font-size: 62px;
+    color: #5b5b5f;
+    filter: blur(0.8px);
+    line-height: 1;
+}
+#storeEmptyBottom .empty-text {
+    color: #9e9ea3;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
 }
 
-/* ⚠️ TOPUP BAR */
+/* TOPUP BAR */
 #topupBar {
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
-    background: yellow;
-    color: #000;
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    color: #090914;
     text-align: center;
     padding: 15px;
-    font-weight: bold;
-    font-size: 18px;
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.6px;
     cursor: pointer;
     display: none;
     z-index: 1000;
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.55);
 }
 
-/* 팝UP (CUSTOM MODAL) STYLING */
+/* POPUP (CUSTOM MODAL) STYLING */
 #customModal {
     display: none;
     position: fixed;
@@ -166,54 +350,93 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.78);
+    backdrop-filter: blur(6px);
     z-index: 2000;
     justify-content: center;
     align-items: center;
 }
 .modal-content {
-    background: #181818;
-    padding: 20px;
-    border-radius: 12px;
+    background: var(--bg-card);
+    padding: 22px;
+    border-radius: 20px;
     width: 85%;
-    max-width: 320px;
-    border: 1px solid #444;
+    max-width: 330px;
+    border: 1px solid var(--border-gold);
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+}
+.modal-content h3 { margin-top: 0; color: var(--accent-gold); font-weight: 900; }
+.modal-content p { color: #cbd5e1; font-size: 14px; margin: 15px 0; }
+.modal-buttons { display: flex; gap: 10px; justify-content: center; }
+.modal-btn { flex: 1; padding: 11px; border: none; border-radius: 10px; font-weight: 800; cursor: pointer; }
+.btn-cancel { background: #252547; color: #fff; }
+.btn-ok { background: linear-gradient(135deg, #fbbf24, #f59e0b); color: #090914; }
+
+/* FULL BLACK NO INTERNET OVERLAY */
+#offlineOverlay {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000000;
+    z-index: 1000000;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
     text-align: center;
 }
-.modal-content h3 { margin-top: 0; color: #fff; }
-.modal-content p { color: #ccc; font-size: 14px; margin: 15px 0; }
-.modal-buttons {
-    display: flex;
-    gap: 10px;
-    justify-content: center;
-}
-.modal-btn {
-    flex: 1;
-    padding: 10px;
-    border: none;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-}
-.btn-cancel { background: #333; color: #fff; }
-.btn-ok { background: #e74c3c; color: #fff; }
+#offlineOverlay.show { display: flex; }
+.offline-box { max-width: 350px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.offline-icon-wrap { position: relative; width: 100px; height: 70px; margin-bottom: 25px; display: flex; align-items: flex-end; justify-content: center; gap: 6px; }
+.signal-bar { width: 8px; background-color: #888888; border-radius: 4px; }
+.signal-bar:nth-child(1) { height: 25px; }
+.signal-bar:nth-child(2) { height: 35px; }
+.signal-bar:nth-child(3) { height: 48px; }
+.signal-bar:nth-child(4) { height: 60px; }
+.signal-slash { position: absolute; top: 32px; left: -2px; width: 104px; height: 4px; background-color: #ffffff; transform: rotate(35deg); border-radius: 2px; }
+.offline-title { font-size: 1.15rem; font-weight: 500; color: #ffffff; margin-bottom: 8px; }
+.offline-desc { font-size: 0.9rem; color: #aaaaaa; margin-bottom: 25px; }
+.offline-btn { background-color: #f0f0f0; color: #111111; font-weight: 600; border: none; width: 140px; padding: 10px; border-radius: 4px; font-size: 0.95rem; cursor: pointer; }
 </style>
 </head>
 
 <body>
 
-<div class="top-nav">
-    <div class="back-btn" onclick="window.location.href='index.html'">
-        <img src="https://cdn-icons-png.flaticon.com/512/271/271220.png" alt="back">
-    </div>
-    <div class="nav-title">
-        FREEFIRE TOPUP 
-        <img src="https://cdn-icons-png.flaticon.com/512/9183/9183492.png" class="diamond-logo" alt="diamond">
+<div id="offlineOverlay">
+    <div class="offline-box">
+        <div class="offline-icon-wrap">
+            <div class="signal-bar"></div><div class="signal-bar"></div><div class="signal-bar"></div><div class="signal-bar"></div>
+            <div class="signal-slash"></div>
+        </div>
+        <div class="offline-title" id="offlineTitle">No internet connection</div>
+        <div class="offline-desc" id="offlineDesc">Check your connection and try again</div>
+        <button class="offline-btn" id="offlineRetryBtn" onclick="retryNetworkConnection()">Retry</button>
     </div>
 </div>
 
-<div class="banner">
-    <img id="mainBannerImg" src="">
+<div class="top-nav">
+    <div class="top-nav-left">
+        <div class="back-btn" onclick="window.location.href='index.html'">
+            <img src="https://cdn-icons-png.flaticon.com/512/271/271220.png" alt="back">
+        </div>
+        <div class="nav-title">
+            FREEFIRE TOPUP
+            <img src="https://cdn-icons-png.flaticon.com/512/9183/9183492.png" class="diamond-logo" alt="diamond">
+        </div>
+    </div>
+    <div class="wallet-chip" onclick="window.location.href='wallet.html'">
+        <i class="fas fa-wallet"></i>
+        <span id="walletBalance">0.00</span>
+    </div>
+</div>
+
+<!-- BIG SLIDER -->
+<div class="slider-box big-slider" id="bigSliderBox">
+    <div class="slider-track" id="bigSliderTrack"></div>
+    <div class="slider-dots" id="bigSliderDots"></div>
 </div>
 
 <div class="history-header" onclick="toggleHistory()">
@@ -225,8 +448,10 @@ body {
 </div>
 <div id="historyContent">Loading History...</div>
 
-<div class="sub-banner">
-    <img id="subBannerImg" src="">
+<!-- SMALL SLIDER -->
+<div class="slider-box small-slider" id="smallSliderBox">
+    <div class="slider-track" id="smallSliderTrack"></div>
+    <div class="slider-dots" id="smallSliderDots"></div>
 </div>
 
 <div class="login-box">
@@ -242,31 +467,26 @@ body {
     </div>
     <div class="account-info" id="accountBox" style="display:none;">
         <p><b>Username:</b> <span id="showName"></span></p>
-        <p>Player UID: <span id="showId"></span></p>
-        <p><b>Wallet:</b> <span id="showWallet">0</span> PKR</p>
+        <p><b>Player UID:</b> <span id="showId"></span></p>
     </div>
-</div>
-
-<!-- STORE CLOSED / DIAMOND NOT AVAILABLE SCREEN -->
-<div id="storeClosedScreen">
-    <img src="https://cdn-icons-png.flaticon.com/512/9183/9183492.png" alt="Diamond Logo">
-    <h2>Diamond Not Available</h2>
 </div>
 
 <div class="container" id="storeMainContainer">
-    <div class="grid" id="diamondGrid">
-        <!-- Rendered dynamically from Firebase -->
-    </div>
+    <div class="grid" id="diamondGrid"></div>
 
-    <div class="title">Special Deals</div>
-    <div class="deals" id="dealsGrid">
-        <!-- Rendered dynamically from Firebase -->
+    <div class="title" id="dealsTitle">Special Deals</div>
+    <div class="deals" id="dealsGrid"></div>
+</div>
+
+<div id="storeEmptyBottom">
+    <div class="empty-inner-box">
+        <i class="fas fa-gem empty-diamond-icon"></i>
+        <div class="empty-text">NO DIAMONDS AVVAILABLE</div>
     </div>
 </div>
 
 <div id="topupBar" onclick="handleTopup()">TOPUP NOW</div>
 
-<!-- CUSTOM CONFIRM MODAL -->
 <div id="customModal">
     <div class="modal-content">
         <h3>Confirm Order</h3>
@@ -278,9 +498,67 @@ body {
     </div>
 </div>
 
+<script>
+    (function initOfflineGuard() {
+        const PROBE_URL = "https://ff-tournamint-323ac-default-rtdb.firebaseio.com/.json?shallow=true";
+        const SLOW_TIMEOUT_MS = 2500;
+
+        function showOfflineOverlay(reason) {
+            const title = document.getElementById("offlineTitle");
+            const desc = document.getElementById("offlineDesc");
+            if (reason === "slow") {
+                if (title) title.textContent = "Internet connection is too slow";
+                if (desc) desc.textContent = "Network timed out. Check your signal and retry";
+            } else {
+                if (title) title.textContent = "No internet connection";
+                if (desc) desc.textContent = "Check your connection and try again";
+            }
+            document.getElementById("offlineOverlay")?.classList.add("show");
+        }
+        function hideOfflineOverlay() {
+            document.getElementById("offlineOverlay")?.classList.remove("show");
+        }
+        async function verifyRealInternet() {
+            if (navigator.onLine === false) return { ok: false, reason: "offline" };
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), SLOW_TIMEOUT_MS);
+            try {
+                await fetch(`${PROBE_URL}&_=${Date.now()}`, { mode: "no-cors", cache: "no-store", signal: controller.signal });
+                clearTimeout(timeoutId);
+                return { ok: true, reason: "ok" };
+            } catch (err) {
+                clearTimeout(timeoutId);
+                return { ok: false, reason: err?.name === "AbortError" ? "slow" : "offline" };
+            }
+        }
+        async function checkNetworkStatus() {
+            if (navigator.onLine === false) { showOfflineOverlay("offline"); return false; }
+            const res = await verifyRealInternet();
+            if (!res.ok) { showOfflineOverlay(res.reason); return false; }
+            hideOfflineOverlay();
+            return true;
+        }
+        window.reportNetworkError = function(reason = "slow") {
+            showOfflineOverlay(reason);
+        };
+        window.retryNetworkConnection = async function() {
+            const btn = document.getElementById("offlineRetryBtn");
+            if (btn) { btn.disabled = true; btn.textContent = "Checking..."; }
+            const ok = await checkNetworkStatus();
+            if (ok) location.reload();
+            else if (btn) { btn.disabled = false; btn.textContent = "Retry"; }
+        };
+        if (navigator.onLine === false) showOfflineOverlay("offline");
+        else checkNetworkStatus();
+        window.addEventListener("offline", () => showOfflineOverlay("offline"));
+        window.addEventListener("online", () => checkNetworkStatus());
+        setInterval(() => checkNetworkStatus(), 8000);
+    })();
+</script>
+
 <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-    import { getDatabase, ref, get, set, push, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
+    import { getDatabase, ref, set, push, update, onValue, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
     import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-auth.js";
 
     const firebaseConfig = {
@@ -304,53 +582,181 @@ body {
     let selectedItemName = "";
     let savedPlayerName = "";
     let savedPlayerId = "";
+    const sliderControllers = {};
 
-    // Sync with Firebase StoreConfig in real-time
-    const storeConfigRef = ref(db, 'StoreConfig');
-    onValue(storeConfigRef, (snapshot) => {
-        if (snapshot.exists()) {
-            renderStore(snapshot.val());
+    const cachedWallet = localStorage.getItem('user_balance');
+    if (cachedWallet) {
+        const parsed = parseFloat(cachedWallet);
+        if (!Number.isNaN(parsed)) document.getElementById('walletBalance').innerText = parsed.toFixed(2);
+    }
+
+    function extractSlides(config, type) {
+        const list = config?.sliders?.[type];
+        if (Array.isArray(list)) return list.filter(x => x && typeof x.imageUrl === "string" && x.imageUrl.trim() !== "");
+        if (list && typeof list === "object") return Object.values(list).filter(x => x && typeof x.imageUrl === "string" && x.imageUrl.trim() !== "");
+        return [];
+    }
+
+    function mountCarousel(key, trackId, dotsId, boxId, slides) {
+        const track = document.getElementById(trackId);
+        const dots = document.getElementById(dotsId);
+        const box = document.getElementById(boxId);
+        if (!track || !dots || !box) return;
+
+        const prev = sliderControllers[key];
+        if (prev?.timer) clearInterval(prev.timer);
+        if (prev?.onTransitionEnd) {
+            track.removeEventListener("transitionend", prev.onTransitionEnd);
         }
+
+        box.style.display = "block";
+
+        if (!slides.length) {
+            track.classList.add("no-anim");
+            track.style.transform = "translateX(0%)";
+            track.innerHTML = `<div class="slide-item"><div class="no-slider-msg">No Slider</div></div>`;
+            dots.innerHTML = "";
+            sliderControllers[key] = { ...(prev || {}), timer: null, count: 0 };
+            return;
+        }
+
+        const count = slides.length;
+        const extended = count > 1 ? [...slides, slides[0]] : [...slides];
+
+        track.classList.add("no-anim");
+        track.innerHTML = extended.map(s => `<div class="slide-item"><img src="${s.imageUrl}" alt="slide"></div>`).join("");
+        track.style.transform = "translateX(0%)";
+        void track.offsetWidth;
+        track.classList.remove("no-anim");
+
+        dots.innerHTML = slides.map((_, i) => `<span class="slider-dot ${i === 0 ? "active" : ""}"></span>`).join("");
+
+        let pos = 0;
+        let isResetting = false;
+
+        const updateDots = (dotIdx) => {
+            dots.querySelectorAll(".slider-dot").forEach((d, i) => d.classList.toggle("active", i === dotIdx));
+        };
+
+        const stepLeft = () => {
+            if (count <= 1 || isResetting) return;
+            pos += 1;
+            track.classList.remove("no-anim");
+            track.style.transform = `translateX(-${pos * 100}%)`;
+            updateDots(pos % count);
+        };
+
+        const onTransitionEnd = () => {
+            if (count > 1 && pos >= count) {
+                isResetting = true;
+                track.classList.add("no-anim");
+                pos = 0;
+                track.style.transform = "translateX(0%)";
+                void track.offsetWidth;
+                track.classList.remove("no-anim");
+                isResetting = false;
+            }
+        };
+
+        track.addEventListener("transitionend", onTransitionEnd);
+
+        const restartTimer = () => {
+            if (sliderControllers[key]?.timer) clearInterval(sliderControllers[key].timer);
+            if (count > 1) {
+                sliderControllers[key].timer = setInterval(stepLeft, 3200);
+            }
+        };
+
+        if (!prev?.swipeBound) {
+            let startX = 0;
+            box.addEventListener("touchstart", (e) => {
+                startX = e.touches[0].clientX;
+            }, { passive: true });
+            box.addEventListener("touchend", (e) => {
+                const ctrl = sliderControllers[key];
+                if (!ctrl || ctrl.count <= 1 || ctrl.isResetting()) return;
+                const dx = e.changedTouches[0].clientX - startX;
+                if (Math.abs(dx) > 35) {
+                    if (dx < 0) {
+                        ctrl.stepLeft();
+                    } else {
+                        const cur = ctrl.getPos();
+                        if (cur === 0) {
+                            ctrl.jumpToEnd();
+                            ctrl.setPos(ctrl.count - 1);
+                            requestAnimationFrame(() => {
+                                track.classList.remove("no-anim");
+                                track.style.transform = `translateX(-${(ctrl.count - 1) * 100}%)`;
+                                updateDots(ctrl.count - 1);
+                            });
+                        } else {
+                            ctrl.setPos(cur - 1);
+                            track.classList.remove("no-anim");
+                            track.style.transform = `translateX(-${(cur - 1) * 100}%)`;
+                            updateDots((cur - 1) % ctrl.count);
+                        }
+                    }
+                    ctrl.restartTimer();
+                }
+            }, { passive: true });
+        }
+
+        sliderControllers[key] = {
+            timer: null,
+            swipeBound: true,
+            onTransitionEnd,
+            count,
+            stepLeft,
+            restartTimer,
+            getPos: () => pos,
+            setPos: (v) => { pos = v; },
+            isResetting: () => isResetting,
+            jumpToEnd: () => {
+                track.classList.add("no-anim");
+                pos = count;
+                track.style.transform = `translateX(-${count * 100}%)`;
+                void track.offsetWidth;
+            }
+        };
+
+        restartTimer();
+    }
+
+    onValue(ref(db, 'StoreConfig'), (snapshot) => {
+        if (snapshot.exists()) renderStore(snapshot.val());
+    }, () => {
+        window.reportNetworkError?.("slow");
     });
 
     function renderStore(config) {
         const isStoreActive = config.storeActive !== false;
-        const containerElem = document.getElementById("storeMainContainer");
-        const closedScreenElem = document.getElementById("storeClosedScreen");
         const topupBarElem = document.getElementById("topupBar");
+        const storeMainContainer = document.getElementById("storeMainContainer");
+        const storeEmptyBottom = document.getElementById("storeEmptyBottom");
+        const dealsTitleElem = document.getElementById("dealsTitle");
+        const dealsGrid = document.getElementById("dealsGrid");
+        const diamondGrid = document.getElementById("diamondGrid");
+
+        mountCarousel("big", "bigSliderTrack", "bigSliderDots", "bigSliderBox", extractSlides(config, "big"));
+        mountCarousel("small", "smallSliderTrack", "smallSliderDots", "smallSliderBox", extractSlides(config, "small"));
+
+        diamondGrid.innerHTML = "";
+        dealsGrid.innerHTML = "";
 
         if (!isStoreActive) {
-            containerElem.style.display = "none";
-            closedScreenElem.style.display = "block";
+            selectedPrice = 0;
+            selectedItemName = "";
             topupBarElem.style.display = "none";
+            if (storeMainContainer) storeMainContainer.style.display = "none";
+            if (storeEmptyBottom) storeEmptyBottom.style.display = "block";
             return;
-        } else {
-            containerElem.style.display = "block";
-            closedScreenElem.style.display = "none";
         }
 
-        if (config.banners) {
-            const mainImg = document.getElementById("mainBannerImg");
-            if (config.banners.main) {
-                mainImg.src = config.banners.main;
-                mainImg.style.display = "block";
-            } else {
-                mainImg.src = "";
-                mainImg.style.display = "none";
-            }
+        if (storeMainContainer) storeMainContainer.style.display = "block";
+        if (storeEmptyBottom) storeEmptyBottom.style.display = "none";
+        if (dealsTitleElem) dealsTitleElem.style.display = "block";
+        if (dealsGrid) dealsGrid.style.display = "grid";
 
-            const subImg = document.getElementById("subBannerImg");
-            if (config.banners.sub) {
-                subImg.src = config.banners.sub;
-                subImg.style.display = "block";
-            } else {
-                subImg.src = "";
-                subImg.style.display = "none";
-            }
-        }
-
-        const diamondGrid = document.getElementById("diamondGrid");
-        diamondGrid.innerHTML = "";
         if (config.diamonds) {
             config.diamonds.forEach((item) => {
                 diamondGrid.innerHTML += `
@@ -362,8 +768,6 @@ body {
             });
         }
 
-        const dealsGrid = document.getElementById("dealsGrid");
-        dealsGrid.innerHTML = "";
         if (config.deals) {
             config.deals.forEach((item) => {
                 dealsGrid.innerHTML += `
@@ -388,7 +792,7 @@ body {
             arrow.innerText = "▲";
             loadHistory();
         }
-    }
+    };
 
     function loadHistory() {
         if (!currentUser) return;
@@ -403,31 +807,27 @@ body {
             snapshot.forEach((child) => {
                 const data = child.val();
                 const isRejected = data.status === "Rejected";
-                let historyClass = "history-item";
-                if (isRejected) historyClass += " rejected-history";
-
                 let statusClass = "status-pending";
-                if (data.status === "Successful" || data.status === "Success") {
-                    statusClass = "status-success";
-                } else if (isRejected) {
-                    statusClass = "status-rejected";
-                }
+                if (data.status === "Successful" || data.status === "Success") statusClass = "status-success";
+                else if (isRejected) statusClass = "status-rejected";
 
-                let reasonHtml = (isRejected && data.reason) ? `<br><span style="color:#ff6b6b; font-size:12px;">Reason: <b>${data.reason}</b></span>` : '';
-                let pName = data.playerName || savedPlayerName || 'N/A';
-                let pId = data.playerId || savedPlayerId || 'N/A';
-                let timeStr = data.timestamp ? new Date(data.timestamp).toLocaleString() : "Wait...";
+                const reasonHtml = (isRejected && data.reason) ? `<br><span style="color:#fb7185; font-size:12px;">Reason: <b>${data.reason}</b></span>` : '';
+                const pName = data.playerName || savedPlayerName || 'N/A';
+                const pId = data.playerId || savedPlayerId || 'N/A';
+                const timeStr = data.timestamp ? new Date(data.timestamp).toLocaleString() : "Wait...";
 
                 container.innerHTML += `
-                    <div class="${historyClass}">
+                    <div class="history-item ${isRejected ? 'rejected-history' : ''}">
                         <b>${data.itemName}</b> (RS. ${data.amount})<br>
-                        Name: <b>${pName}</b> | UID: <b style="color:#4ed1ff">${pId}</b><br>
+                        Name: <b>${pName}</b> | UID: <b style="color:#38bdf8">${pId}</b><br>
                         Status: <span class="${statusClass}">${data.status}</span>
                         ${reasonHtml}
-                        <br><small style="color:#aaa;">${timeStr}</small>
+                        <br><small style="color:#94a3b8;">${timeStr}</small>
                     </div>
                 `;
             });
+        }, () => {
+            window.reportNetworkError?.("slow");
         });
     }
 
@@ -442,7 +842,6 @@ body {
 
     window.handleTopup = function() {
         if (currentWallet < selectedPrice) { alert("Insufficient Balance!"); return; }
-        
         document.getElementById("modalText").innerText = `Order ${selectedItemName} for ${selectedPrice} PKR?`;
         document.getElementById("customModal").style.display = "flex";
 
@@ -465,7 +864,10 @@ body {
                 alert("Order Placed Successfully!");
                 document.getElementById("topupBar").style.display = "none";
                 document.querySelectorAll('.box, .card').forEach(el => el.classList.remove('selected'));
-            } catch (e) { alert("Error: " + e.message); }
+            } catch (e) {
+                window.reportNetworkError?.("slow");
+                alert("Error: " + e.message);
+            }
         };
     };
 
@@ -479,10 +881,10 @@ body {
     });
 
     document.getElementById("saveBtn").onclick = async () => {
-        let name = document.getElementById("name").value;
-        let id = document.getElementById("playerId").value;
-        if(name === "" || id === "") return alert("Fill all fields");
-        await update(ref(db, 'users/' + currentUser.uid + '/gameProfile'), { name: name, playerId: id });
+        const name = document.getElementById("name").value;
+        const id = document.getElementById("playerId").value;
+        if (name === "" || id === "") return alert("Fill all fields");
+        await update(ref(db, 'users/' + currentUser.uid + '/gameProfile'), { name, playerId: id });
         alert("Saved!");
     };
 
@@ -490,9 +892,11 @@ body {
         onValue(ref(db, 'users/' + uid), (snapshot) => {
             if (snapshot.exists()) {
                 const userData = snapshot.val();
-                currentWallet = userData.wallet || 0;
-                document.getElementById("showWallet").innerText = currentWallet;
-                if(userData.gameProfile) {
+                currentWallet = Number(userData.wallet || 0);
+                const formattedWallet = currentWallet.toFixed(2);
+                document.getElementById("walletBalance").innerText = formattedWallet;
+                localStorage.setItem('user_balance', formattedWallet);
+                if (userData.gameProfile) {
                     isProfileSaved = true;
                     savedPlayerName = userData.gameProfile.name;
                     savedPlayerId = userData.gameProfile.playerId;
@@ -503,6 +907,8 @@ body {
                     document.getElementById("showId").innerText = savedPlayerId;
                 }
             }
+        }, () => {
+            window.reportNetworkError?.("slow");
         });
     }
 

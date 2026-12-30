@@ -7,31 +7,50 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         :root {
-            --bg-primary: #0f0f1e;
-            --bg-secondary: #1a1a2e;
-            --accent-yellow: #f5a623;
-            --jazz-yellow: #f5a623;
-            --ep-green: #2ecc71;
-            --text-primary: #ffffff;
+            --bg-primary: #090914;
+            --bg-secondary: #121226;
+            --bg-card: #161630;
+            --accent-yellow: #fbbf24;
+            --accent-gold-dark: #d97706;
+            --jazz-yellow: #fbbf24;
+            --ep-green: #10b981;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-gold: rgba(251, 191, 36, 0.28);
         }
 
-        * { 
-            margin: 0; padding: 0; box-sizing: border-box; 
-            -webkit-tap-highlight-color: transparent; 
+        * {
+            margin: 0; padding: 0; box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
             outline: none !important;
         }
 
-        body { background-color: var(--bg-primary); color: var(--text-primary); font-family: 'Segoe UI', sans-serif; overflow-x: hidden; }
-        
+        body {
+            background: radial-gradient(circle at 50% 0%, #1a183b 0%, #090914 45%, #06060e 100%);
+            color: var(--text-primary);
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        #mainWallet.blurred {
+            filter: blur(8px);
+            pointer-events: none;
+            user-select: none;
+        }
+
         /* --- REDESIGNED STYLISH HEADER --- */
-        .wallet-header { 
-            display: flex; 
-            align-items: center; 
+        .wallet-header {
+            display: flex;
+            align-items: center;
             justify-content: space-between;
-            padding: 16px 20px; 
-            background: linear-gradient(135deg, #1a1a2e, #131324);
-            border-bottom: 1.5px solid rgba(245, 166, 35, 0.2);
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            padding: 14px 18px;
+            background: rgba(9, 9, 20, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
             position: sticky;
             top: 0;
             z-index: 100;
@@ -40,18 +59,40 @@
         .wallet-header-left {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 12px;
         }
 
-        .back-btn { 
-            background: rgba(245, 166, 35, 0.1); 
-            border: 1px solid rgba(245, 166, 35, 0.3); 
-            color: var(--accent-yellow); 
-            width: 40px;
-            height: 40px;
+        .history-header-btn {
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid var(--border-gold);
+            color: var(--accent-yellow);
+            height: 36px;
+            padding: 0 12px;
             border-radius: 12px;
-            font-size: 1.1rem; 
-            cursor: pointer; 
+            font-size: 0.78rem;
+            font-weight: 800;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .history-header-btn:active {
+            transform: scale(0.94);
+            background: rgba(251, 191, 36, 0.25);
+        }
+
+        .back-btn {
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid var(--border-gold);
+            color: var(--accent-yellow);
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            font-size: 1.05rem;
+            cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -60,7 +101,7 @@
 
         .back-btn:active {
             transform: scale(0.92);
-            background: rgba(245, 166, 35, 0.25);
+            background: rgba(251, 191, 36, 0.25);
         }
 
         .header-title-wrapper {
@@ -70,54 +111,47 @@
         }
 
         .header-wallet-icon {
-            font-size: 1.3rem;
+            font-size: 1.2rem;
             color: var(--accent-yellow);
-            background: rgba(245, 166, 35, 0.12);
+            background: rgba(251, 191, 36, 0.12);
             padding: 8px;
             border-radius: 10px;
-            border: 1px solid rgba(245, 166, 35, 0.25);
+            border: 1px solid var(--border-gold);
         }
 
         .wallet-header h2 {
-            font-size: 18px; 
+            font-size: 16px;
             font-weight: 900;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             color: #fff;
             text-transform: uppercase;
         }
-        
+
         /* --- LARGER BOUNCING BALANCE CARD DESIGN --- */
-        .balance-card { 
-            background: linear-gradient(145deg, #1f1f3a, #16162a);
-            margin: 24px 20px; 
-            padding: 30px 24px; 
-            border-radius: 28px; 
-            border: 1.5px solid rgba(245, 166, 35, 0.4);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(245, 166, 35, 0.15);
+        .balance-card {
+            background: linear-gradient(145deg, #1b1b38, #14142b);
+            margin: 22px 18px;
+            padding: 28px 22px;
+            border-radius: 26px;
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5), 0 0 20px rgba(251, 191, 36, 0.12);
             position: relative;
             animation: bounceCard 3s ease-in-out infinite;
         }
 
         @keyframes bounceCard {
-            0%, 100% {
-                transform: translateY(0);
-            }
-            50% {
-                transform: translateY(-8px);
-            }
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
         }
 
         .balance-top-row {
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
-        .balance-label-container {
-            display: flex;
-            align-items: center;
-        }
+        .balance-label-container { display: flex; align-items: center; }
 
         .balance-label-container::before {
             content: '';
@@ -130,119 +164,139 @@
         }
 
         .balance-title {
-            color: #ccc;
+            color: var(--text-secondary);
             font-weight: 800;
             font-size: 12px;
-            letter-spacing: 1.8px;
+            letter-spacing: 1.6px;
             text-transform: uppercase;
         }
 
         .wallet-icon-box {
-            font-size: 2.4rem;
+            font-size: 2.2rem;
             color: var(--accent-yellow);
-            filter: drop-shadow(0 0 12px rgba(245, 166, 35, 0.5));
+            filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.45));
         }
 
-        .balance-amount-row {
-            margin-bottom: 10px;
-        }
+        .balance-amount-row { margin-bottom: 8px; }
 
         #displayBalance {
-            font-size: 38px;
+            font-size: 36px;
             font-weight: 900;
             color: var(--accent-yellow);
-            text-shadow: 0 0 20px rgba(245, 166, 35, 0.4);
+            text-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
             letter-spacing: 0.5px;
         }
 
         .balance-update-text {
-            font-size: 13px;
-            color: #999;
+            font-size: 12.5px;
+            color: var(--text-secondary);
             font-weight: 500;
-            margin-bottom: 24px;
+            margin-bottom: 18px;
+        }
+
+        /* BALANCE SHARE BUTTON - MATCHED WITH WALLET GOLD THEME */
+        .share-balance-btn {
+            width: 100%;
+            background: rgba(251, 191, 36, 0.12);
+            border: 1px solid var(--border-gold);
+            color: var(--accent-yellow);
+            padding: 13px;
+            border-radius: 16px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 800;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+        .share-balance-btn:active {
+            transform: scale(0.97);
+            background: rgba(251, 191, 36, 0.25);
         }
 
         .balance-actions-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
+            gap: 12px;
         }
 
         .balance-action-btn {
             background-color: var(--bg-primary);
-            border: 1px solid rgba(245, 166, 35, 0.3);
+            border: 1px solid var(--border-gold);
             color: white;
-            padding: 16px;
-            border-radius: 18px;
+            padding: 15px;
+            border-radius: 16px;
             text-align: center;
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 0.98rem;
             font-weight: 700;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
+            gap: 9px;
             transition: all 0.2s ease;
         }
 
         .balance-action-btn.deposit-primary-btn {
-            background: linear-gradient(135deg, #f5a623, #d48c00);
-            color: #000;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
             border: none;
-            box-shadow: 0 6px 18px rgba(245, 166, 35, 0.35);
+            box-shadow: 0 6px 18px rgba(251, 191, 36, 0.32);
         }
 
-        .balance-action-btn i {
-            font-size: 1.2rem;
-        }
+        .balance-action-btn i { font-size: 1.15rem; }
 
-        .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 20px 20px 20px; }
-        .action-btn { background-color: var(--bg-secondary); border: 1px solid #333; color: white; padding: 15px 10px; border-radius: 16px; text-align: center; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: #aaa; }
-        .action-btn span { display: block; font-size: 1.1rem; font-weight: 800; color: #fff; margin-bottom: 4px; }
+        .actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 0 18px 20px 18px; }
+        .action-btn {
+            background: linear-gradient(145deg, #1b1b38, #14142b);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            padding: 14px 10px;
+            border-radius: 16px;
+            text-align: center;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+        .action-btn span { display: block; font-size: 1.1rem; font-weight: 900; color: #fff; margin-bottom: 4px; }
 
         /* Transaction History Section */
-        .history-section {
-            padding: 0 20px 30px 20px;
-        }
+        .history-section { padding: 0 18px 34px 18px; }
 
-        .history-section-title-row {
-            display: flex;
-            align-items: center;
-            margin-bottom: 15px;
-        }
+        .history-section-title-row { display: flex; align-items: center; margin-bottom: 14px; }
 
         .history-section-title-row::before {
             content: '';
-            width: 3px;
+            width: 3.5px;
             height: 14px;
             background-color: var(--accent-yellow);
             display: inline-block;
-            margin-right: 8px;
+            margin-right: 9px;
             border-radius: 2px;
         }
 
-        .history-section-title {
-            font-size: 16px;
-            font-weight: 800;
-            color: #fff;
-            letter-spacing: 0.5px;
-        }
+        .history-section-title { font-size: 15.5px; font-weight: 800; color: #fff; letter-spacing: 0.5px; }
 
         .filter-tabs {
-            background: var(--bg-secondary);
-            border: 1px solid #333;
+            background: linear-gradient(145deg, #1b1b38, #14142b);
+            border: 1px solid var(--border-subtle);
             border-radius: 18px;
             padding: 6px;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 6px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
         }
 
         .filter-tab {
             background: transparent;
             border: none;
-            color: #aaa;
+            color: var(--text-secondary);
             padding: 10px 5px;
             border-radius: 12px;
             font-size: 0.75rem;
@@ -259,13 +313,13 @@
         .filter-tab.active {
             background: var(--bg-primary);
             color: var(--accent-yellow);
-            border: 1px solid rgba(245, 166, 35, 0.3);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            border: 1px solid var(--border-gold);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.35);
         }
 
         .empty-history-box {
-            background: var(--bg-secondary);
-            border: 1px dashed rgba(255, 255, 255, 0.1);
+            background: rgba(22, 22, 48, 0.75);
+            border: 1.5px dashed rgba(255, 255, 255, 0.14);
             border-radius: 20px;
             padding: 40px 20px;
             text-align: center;
@@ -274,46 +328,93 @@
 
         .empty-history-box i {
             font-size: 2.5rem;
-            color: var(--accent-yellow);
-            opacity: 0.5;
+            color: rgba(251, 191, 36, 0.5);
             margin-bottom: 12px;
             display: block;
         }
 
-        .empty-history-box p {
-            font-size: 13px;
-            font-weight: 600;
-            color: #888;
+        .empty-history-box p { font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+
+        .history-item {
+            background: linear-gradient(145deg, #1b1b38, #14142b);
+            padding: 16px;
+            border-radius: 16px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border-subtle);
+            border-left: 4px solid var(--accent-yellow);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+        }
+        .history-item.rejected-history { border-left-color: #f43f5e !important; }
+        .history-item.share-history { border-left-color: var(--accent-yellow) !important; }
+        .history-ss { width: 100%; max-height: 120px; object-fit: contain; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border-subtle); background: #000; cursor: pointer; }
+
+        /* --- BOTTOM SHEET OVERLAYS --- */
+        .sub-page {
+            display: none;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 2000;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        .sub-page.open { display: flex; }
+
+        .sheet-panel {
+            width: 100%;
+            max-width: 480px;
+            max-height: 90vh;
+            background: linear-gradient(180deg, #1b1b38 0%, #101024 100%);
+            border-top-left-radius: 26px;
+            border-top-right-radius: 26px;
+            border: 1px solid var(--border-gold);
+            border-bottom: none;
+            box-shadow: 0 -16px 42px rgba(0, 0, 0, 0.75);
+            overflow-y: auto;
+            padding-bottom: 28px;
+            animation: sheetUp 0.24s ease-out;
         }
 
-        .history-item { 
-            background: var(--bg-secondary); 
-            padding: 16px; 
-            border-radius: 16px; 
-            margin-bottom: 12px; 
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            border-left: 4px solid var(--accent-yellow); 
+        @keyframes sheetUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
         }
-        .history-item.rejected-history { border-left-color: #e74c3c !important; }
-        .history-item.refund-history { border-left-color: var(--ep-green) !important; }
-        .history-ss { width: 100%; max-height: 120px; object-fit: contain; border-radius: 8px; margin-top: 8px; border: 1px solid #333; background: #000; cursor: pointer; }
 
-        .sub-page { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-primary); z-index: 2000; overflow-y: auto; padding-bottom: 30px; }
-        .container { padding: 20px; }
+        .sheet-handle {
+            width: 42px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.24);
+            margin: 10px auto 4px;
+        }
 
-        .feedback-msg { padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 15px; display: none; text-align: center; font-weight: bold; }
-        .msg-success { background: rgba(46, 204, 113, 0.15); color: #2ecc71; border: 1px solid #2ecc71; }
-        .msg-error { background: rgba(231, 76, 60, 0.15); color: #ff4d4d; border: 1px solid #ff4d4d; }
+        .sheet-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 18px 14px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .container { padding: 18px; }
+
+        .feedback-msg { padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 14px; display: none; text-align: center; font-weight: bold; }
+        .msg-success { background: rgba(16, 185, 129, 0.16); color: #34d399; border: 1px solid #10b981; }
+        .msg-error { background: rgba(244, 63, 94, 0.16); color: #fb7185; border: 1px solid #f43f5e; }
 
         .big-success-msg {
-            background: #2ecc71;
-            color: #000;
-            padding: 20px;
-            border-radius: 12px;
-            font-size: 16px;
+            background: #10b981;
+            color: #090914;
+            padding: 18px;
+            border-radius: 14px;
+            font-size: 15px;
             font-weight: 900;
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             display: none;
             border: 2px solid #fff;
             animation: pulse 1.5s infinite;
@@ -325,34 +426,157 @@
             100% { transform: scale(1); }
         }
 
-        .account-folder { background: #252545; padding: 18px; border-radius: 15px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; margin-bottom: 20px; border: 1px dashed var(--accent-yellow); }
+        .account-folder {
+            background: rgba(251, 191, 36, 0.08);
+            padding: 16px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            margin-bottom: 18px;
+            border: 1.5px dashed var(--border-gold);
+        }
 
-        input { width: 100%; padding: 14px; border-radius: 12px; border: 1px solid #333; background: var(--bg-secondary); color: white; box-sizing: border-box; font-size: 14px; margin-bottom: 15px;}
+        input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-primary);
+            color: white;
+            box-sizing: border-box;
+            font-size: 14px;
+            margin-bottom: 14px;
+        }
         input:focus { border-color: var(--accent-yellow); }
 
-        .method-selector { display: flex; gap: 12px; margin-bottom: 20px; }
-        .method-card { 
-            flex: 1; background: var(--bg-secondary); padding: 18px 15px; border-radius: 15px; 
-            text-align: center; border: 2px solid transparent; cursor: pointer; 
+        .share-search-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 14px;
         }
-        .method-card.selected { border-color: var(--accent-yellow); background: rgba(245, 166, 35, 0.1); }
-        
-        .method-logo-img { width: 55px; height: 55px; object-fit: contain; border-radius: 50%; margin: 0 auto 10px; display: block; background: #000; border: 1px solid #333; }
+        .share-search-row input {
+            margin-bottom: 0;
+            flex: 1;
+        }
+        .share-search-btn {
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
+            border: none;
+            border-radius: 12px;
+            padding: 0 18px;
+            font-weight: 900;
+            cursor: pointer;
+            white-space: nowrap;
+        }
 
-        .submit-btn { width: 100%; background: var(--accent-yellow); color: #000; border: none; padding: 16px; border-radius: 12px; font-weight: 900; cursor: pointer; text-transform: uppercase; }
+        .found-user-card {
+            display: none;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 16px;
+            align-items: center;
+            gap: 14px;
+        }
+        .found-user-card.show { display: flex; }
+        .found-user-dp {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--accent-yellow);
+            background: #161630;
+            flex-shrink: 0;
+        }
+        .found-user-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .found-user-name {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .found-user-contact {
+            font-size: 13px;
+            color: var(--accent-yellow);
+            word-break: break-all;
+        }
+
+        .method-selector { display: flex; gap: 12px; margin-bottom: 18px; }
+        .method-card {
+            flex: 1;
+            background: var(--bg-primary);
+            padding: 16px 12px;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid var(--border-subtle);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .method-card.selected { border-color: var(--accent-yellow); background: rgba(251, 191, 36, 0.14); }
+
+        .method-logo-img {
+            width: 58px;
+            height: 58px;
+            object-fit: contain;
+            border-radius: 50%;
+            margin: 0 auto 8px;
+            display: block;
+            background: #000;
+            border: 1.5px solid var(--border-gold);
+        }
+
+        .single-method-banner {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: rgba(251, 191, 36, 0.1);
+            border: 1px solid var(--border-gold);
+            border-radius: 16px;
+            padding: 12px 14px;
+            margin-bottom: 16px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #fbbf24, #f59e0b);
+            color: #090914;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 900;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
         .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
-        
+
         .deposit-step { display: none; }
         .deposit-step.active-step { display: block; }
 
-        .deposit-box-info { background: #1e1e3a; border-radius: 20px; padding: 25px; text-align: center; border: 1px solid var(--accent-yellow); margin-bottom: 20px; }
+        .deposit-box-info {
+            background: var(--bg-primary);
+            border-radius: 18px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid var(--border-gold);
+            margin-bottom: 18px;
+        }
 
         /* Loading Overlay */
         #loadingOverlay {
             display: none;
             position: fixed;
             inset: 0;
-            background: rgba(15, 15, 30, 0.88);
+            background: rgba(9, 9, 20, 0.88);
             z-index: 9999;
             align-items: center;
             justify-content: center;
@@ -363,20 +587,77 @@
         .loading-spinner {
             width: 48px;
             height: 48px;
-            border: 4px solid rgba(245, 166, 35, 0.25);
+            border: 4px solid rgba(251, 191, 36, 0.25);
             border-top-color: var(--accent-yellow);
             border-radius: 50%;
             animation: spinLoading 0.85s linear infinite;
         }
-        @keyframes spinLoading {
-            to { transform: rotate(360deg); }
+        @keyframes spinLoading { to { transform: rotate(360deg); } }
+        .loading-text { color: #fff; font-size: 16px; font-weight: 800; letter-spacing: 0.6px; }
+
+        /* --- FULL BLACK NO INTERNET OVERLAY --- */
+        #offlineOverlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #000000;
+            z-index: 1000000;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            text-align: center;
         }
-        .loading-text {
-            color: #fff;
-            font-size: 16px;
-            font-weight: 800;
-            letter-spacing: 0.6px;
+        .offline-box {
+            background-color: transparent;
+            padding: 20px;
+            max-width: 350px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
+        .offline-icon-wrap {
+            position: relative;
+            width: 100px;
+            height: 70px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 6px;
+        }
+        .signal-bar { width: 8px; background-color: #888888; border-radius: 4px; }
+        .signal-bar:nth-child(1) { height: 25px; }
+        .signal-bar:nth-child(2) { height: 35px; }
+        .signal-bar:nth-child(3) { height: 48px; }
+        .signal-bar:nth-child(4) { height: 60px; }
+        .signal-slash {
+            position: absolute;
+            top: 32px;
+            left: -2px;
+            width: 104px;
+            height: 4px;
+            background-color: #ffffff;
+            transform: rotate(35deg);
+            border-radius: 2px;
+        }
+        .offline-title { font-size: 1.15rem; font-weight: 500; color: #ffffff; margin-bottom: 8px; }
+        .offline-desc { font-size: 0.9rem; color: #aaaaaa; margin-bottom: 25px; }
+        .offline-btn {
+            background-color: #f0f0f0;
+            color: #111111;
+            font-weight: 600;
+            border: none;
+            width: 140px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            cursor: pointer;
+        }
+        .offline-btn:disabled { opacity: 0.65; cursor: not-allowed; }
     </style>
 </head>
 <body>
@@ -384,6 +665,21 @@
     <div id="loadingOverlay">
         <div class="loading-spinner"></div>
         <div class="loading-text">Please wait</div>
+    </div>
+
+    <div id="offlineOverlay">
+        <div class="offline-box">
+            <div class="offline-icon-wrap">
+                <div class="signal-bar"></div>
+                <div class="signal-bar"></div>
+                <div class="signal-bar"></div>
+                <div class="signal-bar"></div>
+                <div class="signal-slash"></div>
+            </div>
+            <div class="offline-title">No internet connection</div>
+            <div class="offline-desc">Check your connection and try again</div>
+            <button class="offline-btn" id="offlineRetryBtn" onclick="retryNetworkConnection()">Retry</button>
+        </div>
     </div>
 
     <div id="mainWallet">
@@ -397,8 +693,12 @@
                     <h2>MY WALLET</h2>
                 </div>
             </div>
+            <a href="balancehistery.html" class="history-header-btn" title="Balance History" aria-label="Balance History">
+                <i class="fas fa-history"></i>
+                <span>History</span>
+            </a>
         </div>
-        
+
         <div class="balance-card">
             <div class="balance-top-row">
                 <div class="balance-label-container">
@@ -408,11 +708,16 @@
                     <i class="fas fa-wallet"></i>
                 </div>
             </div>
-            
+
             <div class="balance-amount-row">
                 <h1 id="displayBalance">Loading...</h1>
             </div>
             <div class="balance-update-text">Updated just now</div>
+
+            <!-- BALANCE SHARE BUTTON (HIDDEN UNTIL REMOTE CONFIG CONFIRMS ON) -->
+            <div class="share-balance-btn" id="shareBalanceBtn" style="display:none;" onclick="openShareSheet()">
+                <i class="fas fa-share-alt"></i> Balance Share
+            </div>
 
             <div class="balance-actions-grid">
                 <div class="balance-action-btn deposit-primary-btn" onclick="showPage('depositPage')">
@@ -434,7 +739,7 @@
             <div class="history-section-title-row">
                 <span class="history-section-title">Transaction History</span>
             </div>
-            
+
             <div class="filter-tabs">
                 <button class="filter-tab active" id="tabAll" onclick="filterHistory('all')">
                     <i class="fas fa-list"></i> All
@@ -456,118 +761,175 @@
         </div>
     </div>
 
-    <div id="depositPage" class="sub-page">
-        <div class="wallet-header">
-            <div class="wallet-header-left">
-                <button class="back-btn" onclick="hidePage('depositPage')"><i class="fas fa-arrow-left"></i></button>
+    <!-- BALANCE SHARE BOTTOM SHEET -->
+    <div id="sharePage" class="sub-page" onclick="handleBackdropClose(event, 'sharePage')">
+        <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
+                <div class="header-title-wrapper">
+                    <div class="header-wallet-icon">
+                        <i class="fas fa-share-alt"></i>
+                    </div>
+                    <h2 style="font-size:16px; font-weight:900;">Balance Share</h2>
+                </div>
+                <button class="back-btn" onclick="hidePage('sharePage')"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="container">
+                <div id="shareStatusMsg" class="feedback-msg"></div>
+
+                <p style="font-size:13px; color:var(--text-secondary); margin-bottom:10px; font-weight:700;">Enter User Email or Phone Number:</p>
+                <div class="share-search-row">
+                    <input type="text" id="shareSearchInput" placeholder="Email or Phone Number">
+                    <button class="share-search-btn" id="btnShareSearch" onclick="searchRecipient()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+
+                <!-- FOUND USER PREVIEW -->
+                <div id="foundUserCard" class="found-user-card">
+                    <img id="foundUserDp" src="https://via.placeholder.com/50" class="found-user-dp" alt="User DP">
+                    <div class="found-user-info">
+                        <div id="foundUserName" class="found-user-name">User Name</div>
+                        <div id="foundUserContact" class="found-user-contact">user@email.com</div>
+                    </div>
+                </div>
+
+                <div id="shareAmountSection" style="display:none;">
+                    <input type="number" id="shareAmountInput" placeholder="Enter Amount to Share (RS)">
+                    <button class="submit-btn" id="btnShareSend" onclick="executeBalanceShare()">
+                        <i class="fas fa-paper-plane"></i> Share Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEPOSIT BOTTOM SHEET -->
+    <div id="depositPage" class="sub-page" onclick="handleBackdropClose(event, 'depositPage')">
+        <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
                 <div class="header-title-wrapper">
                     <div class="header-wallet-icon"><i class="fas fa-arrow-circle-down"></i></div>
-                    <h2>Deposit</h2>
+                    <h2 style="font-size:16px; font-weight:900;">Deposit</h2>
                 </div>
+                <button class="back-btn" onclick="hidePage('depositPage')"><i class="fas fa-times"></i></button>
             </div>
-        </div>
-        <div class="container">
-            <div id="depStatusMsg" class="feedback-msg"></div>
-            
-            <div id="depStep1" class="deposit-step active-step">
-                <div id="depMethodSection">
-                    <p style="font-size: 14px; margin-bottom: 15px; font-weight: bold; color: #ccc;">Select Payment Method:</p>
-                    <div class="method-selector">
-                        <div class="method-card" id="depCardJC" onclick="selDepMethod('JazzCash')">
-                            <img src="https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png" class="method-logo-img" alt="JazzCash">
-                            <span style="font-weight: bold; font-size: 13px;">JazzCash</span>
-                        </div>
-                        <div class="method-card" id="depCardEP" onclick="selDepMethod('EasyPaisa')">
-                            <img src="https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png" class="method-logo-img" alt="EasyPaisa">
-                            <span style="font-weight: bold; font-size: 13px;">EasyPaisa</span>
+            <div class="container">
+                <div id="depStatusMsg" class="feedback-msg"></div>
+
+                <div id="depStep1" class="deposit-step active-step">
+                    <div id="singleMethodBanner" class="single-method-banner" style="display:none;">
+                        <img id="singleMethodLogo" src="" class="method-logo-img" style="margin:0; width:48px; height:48px;" alt="Method">
+                        <div>
+                            <div style="font-size:11px; color:var(--text-secondary); font-weight:700;">ACTIVE METHOD</div>
+                            <div id="singleMethodLabel" style="font-size:15px; font-weight:900; color:var(--accent-yellow);"></div>
                         </div>
                     </div>
+
+                    <div id="depMethodSection">
+                        <p style="font-size: 13.5px; margin-bottom: 12px; font-weight: bold; color: var(--text-secondary);">Select Payment Method:</p>
+                        <div class="method-selector">
+                            <div class="method-card" id="depCardJC" onclick="selDepMethod('JazzCash')">
+                                <img src="https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png" class="method-logo-img" alt="JazzCash">
+                                <span style="font-weight: bold; font-size: 13px;">JazzCash</span>
+                            </div>
+                            <div class="method-card" id="depCardEP" onclick="selDepMethod('EasyPaisa')">
+                                <img src="https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png" class="method-logo-img" alt="EasyPaisa">
+                                <span style="font-weight: bold; font-size: 13px;">EasyPaisa</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <input type="number" id="depAmount" placeholder="Enter Amount (RS)">
+                    <p id="minDepText" style="color:var(--accent-yellow); font-size:11.5px; margin-top: -8px; margin-bottom:18px; font-weight: bold;">* Minimum 50 RS required for deposit</p>
+
+                    <button class="submit-btn" onclick="proceedToDepStep2()">Next</button>
                 </div>
 
-                <input type="number" id="depAmount" placeholder="Enter Amount (RS)">
-                <p id="minDepText" style="color:var(--accent-yellow); font-size:11px; margin-top: -10px; margin-bottom:20px; font-weight: bold;">* Minimum 50 RS required for deposit</p>
+                <div id="depStep2" class="deposit-step">
+                    <div class="deposit-box-info" id="depInfoBox"></div>
 
-                <button class="submit-btn" onclick="proceedToDepStep2()">Next</button>
-            </div>
+                    <input type="text" id="depTID" placeholder="Transaction ID (TID)">
+                    <p style="font-size:12px; color:var(--text-secondary); margin-bottom: 8px;"><i class="fas fa-image"></i> Upload Screenshot:</p>
+                    <input type="file" id="depFile" accept="image/*">
 
-            <div id="depStep2" class="deposit-step">
-                <div class="deposit-box-info" id="depInfoBox"></div>
-
-                <input type="text" id="depTID" placeholder="Transaction ID (TID)">
-                <p style="font-size:12px; color:#aaa; margin-bottom: 8px;"><i class="fas fa-image"></i> Upload Screenshot:</p>
-                <input type="file" id="depFile" accept="image/*">
-                
-                <div style="display: flex; gap: 10px; margin-top:25px;">
-                    <button class="submit-btn" style="background: #333; color: #fff;" onclick="backToDepStep1()">Back</button>
-                    <button class="submit-btn" id="btnDeposit">Deposit Now</button>
+                    <div style="display: flex; gap: 10px; margin-top:20px;">
+                        <button class="submit-btn" style="background: #252547; color: #fff;" onclick="backToDepStep1()">Back</button>
+                        <button class="submit-btn" id="btnDeposit">Deposit Now</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="withdrawPage" class="sub-page">
-        <div class="wallet-header">
-            <div class="wallet-header-left">
-                <button class="back-btn" onclick="hidePage('withdrawPage')"><i class="fas fa-arrow-left"></i></button>
+    <!-- WITHDRAW BOTTOM SHEET -->
+    <div id="withdrawPage" class="sub-page" onclick="handleBackdropClose(event, 'withdrawPage')">
+        <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
                 <div class="header-title-wrapper">
                     <div class="header-wallet-icon"><i class="fas fa-arrow-circle-up"></i></div>
-                    <h2>Withdraw</h2>
+                    <h2 style="font-size:16px; font-weight:900;">Withdraw</h2>
                 </div>
+                <button class="back-btn" onclick="hidePage('withdrawPage')"><i class="fas fa-times"></i></button>
             </div>
-        </div>
-        <div class="container">
-            <div id="witSuccessMsg" class="big-success-msg">
-                WITHDRAW SUCCESSFUL<br>
-                PLEASE WAIT AND RECEIVE YOU
-            </div>
+            <div class="container">
+                <div id="witSuccessMsg" class="big-success-msg">
+                    WITHDRAW SUCCESSFUL<br>
+                    PLEASE WAIT AND RECEIVE YOU
+                </div>
 
-            <div class="account-folder" onclick="showPage('accountPage')">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <img id="accLogoImg" src="" style="width: 40px; height: 40px; object-fit: contain; border-radius: 50%; background: #000; border: 1px solid #333; display: none;" alt="Logo">
-                    <div>
-                        <b id="accStatusName" style="font-size: 14px; display: block; color: #fff;">Set Withdraw Account</b>
-                        <span id="accStatusNum" style="font-size: 12px; color: var(--accent-yellow); display: none;"></span>
+                <div class="account-folder" onclick="showPage('accountPage')">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <img id="accLogoImg" src="" style="width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #000; border: 1px solid var(--border-gold); display: none;" alt="Logo">
+                        <div>
+                            <b id="accStatusName" style="font-size: 14px; display: block; color: #fff;">Set Withdraw Account</b>
+                            <span id="accStatusNum" style="font-size: 12px; color: var(--accent-yellow); display: none;"></span>
+                        </div>
                     </div>
+                    <i class="fas fa-chevron-right" style="font-size: 12px; color: var(--accent-yellow);"></i>
                 </div>
-                <i class="fas fa-chevron-right" style="font-size: 12px;"></i>
+                <input type="number" id="witAmount" placeholder="Enter Amount to Withdraw">
+                <p id="minWitText" style="color:var(--accent-yellow); font-size:11.5px; margin-bottom:15px;">* Minimum 200 RS required</p>
+                <button class="submit-btn" id="btnWithdraw">Withdraw Now</button>
             </div>
-            <input type="number" id="witAmount" placeholder="Enter Amount to Withdraw">
-            <p id="minWitText" style="color:var(--accent-yellow); font-size:11px; margin-bottom:15px;">* Minimum 200 RS required</p>
-            <button class="submit-btn" id="btnWithdraw">Withdraw Now</button>
         </div>
     </div>
 
-    <div id="accountPage" class="sub-page" style="z-index:3000;">
-        <div class="wallet-header">
-            <div class="wallet-header-left">
-                <button class="back-btn" onclick="hidePage('accountPage')"><i class="fas fa-arrow-left"></i></button>
+    <!-- SET ACCOUNT BOTTOM SHEET -->
+    <div id="accountPage" class="sub-page" style="z-index:3000;" onclick="handleBackdropClose(event, 'accountPage')">
+        <div class="sheet-panel" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-header">
                 <div class="header-title-wrapper">
                     <div class="header-wallet-icon"><i class="fas fa-user-cog"></i></div>
-                    <h2>Set Account</h2>
+                    <h2 style="font-size:16px; font-weight:900;">Set Account</h2>
                 </div>
+                <button class="back-btn" onclick="hidePage('accountPage')"><i class="fas fa-times"></i></button>
             </div>
-        </div>
-        <div class="container">
-            <div class="method-selector">
-                <div class="method-card" id="cardJC" onclick="selMethod('JazzCash')">
-                    <img src="https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png" class="method-logo-img" alt="JazzCash">
-                    <span style="font-weight: bold; font-size: 13px;">JazzCash</span>
+            <div class="container">
+                <div class="method-selector">
+                    <div class="method-card" id="cardJC" onclick="selMethod('JazzCash')">
+                        <img src="https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png" class="method-logo-img" alt="JazzCash">
+                        <span style="font-weight: bold; font-size: 13px;">JazzCash</span>
+                    </div>
+                    <div class="method-card" id="cardEP" onclick="selMethod('EasyPaisa')">
+                        <img src="https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png" class="method-logo-img" alt="EasyPaisa">
+                        <span style="font-weight: bold; font-size: 13px;">EasyPaisa</span>
+                    </div>
                 </div>
-                <div class="method-card" id="cardEP" onclick="selMethod('EasyPaisa')">
-                    <img src="https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png" class="method-logo-img" alt="EasyPaisa">
-                    <span style="font-weight: bold; font-size: 13px;">EasyPaisa</span>
-                </div>
+                <input type="text" id="accName" placeholder="Account Holder Name">
+                <input type="number" id="accNum" placeholder="Account Number (03xxxxxxxxx)" oninput="validateNum(this)">
+                <p id="numError" style="color: #fb7185; font-size: 11px; display: none; margin-bottom: 10px;">Glat Number! 11 digits likhein.</p>
+                <button class="submit-btn" onclick="saveAccount()">Save Account</button>
             </div>
-            <input type="text" id="accName" placeholder="Account Holder Name">
-            <input type="number" id="accNum" placeholder="Account Number (03xxxxxxxxx)" oninput="validateNum(this)">
-            <p id="numError" style="color: #ff4d4d; font-size: 11px; display: none; margin-bottom: 10px;">Glat Number! 11 digits likhein.</p>
-            <button class="submit-btn" onclick="saveAccount()">Save Account</button>
         </div>
     </div>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-app.js";
-        import { getDatabase, ref, onValue, set, push, serverTimestamp, query, orderByChild, equalTo, get } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
+        import { getDatabase, ref, onValue, set, push, serverTimestamp, query, orderByChild, equalTo, get, update } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-database.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/9.6.10/firebase-auth.js";
 
         const firebaseConfig = {
@@ -583,18 +945,129 @@
         const db = getDatabase(app);
         const auth = getAuth(app);
 
+        const JC_LOGO = 'https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png';
+        const EP_LOGO = 'https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png';
+        const DEFAULT_DP = 'https://via.placeholder.com/50';
+        const SHARE_CACHE_KEY = 'ffgz_balance_share_enabled';
+
         let userBalance = 0, currentUser = null, selectedMethod = "", selectedDepMethod = "";
+        let archiveDepositsMap = {};
+        let archiveWithdrawalsMap = {};
+        let archiveSharesMap = {};
+        let requestDepositsMap = {};
+        let requestWithdrawalsMap = {};
         let allDepositsData = [];
         let allWithdrawalsData = [];
-        let allRefundsData = [];
+        let allSharesData = [];
         let currentFilter = 'all';
+
+        let foundRecipient = null; // { uid, name, email, phone, profilePic, searchedByPhone }
+        let walletSettingsLoaded = false;
+
+        const cachedShareEnabled = localStorage.getItem(SHARE_CACHE_KEY) === 'true';
 
         let walletSettings = {
             jazzCashEnabled: true,
             easyPaisaEnabled: true,
+            balanceShareEnabled: cachedShareEnabled,
             minDeposit: 50,
-            minWithdraw: 200
+            minWithdraw: 200,
+            jazzCashNumber: '',
+            jazzCashName: '',
+            easyPaisaNumber: '',
+            easyPaisaName: ''
         };
+
+        // --- Network Guard ---
+        let isOfflineShown = false;
+        let consecutiveNetFailures = 0;
+
+        function showOfflineOverlay() {
+            const overlay = document.getElementById('offlineOverlay');
+            if (overlay) overlay.style.display = 'flex';
+            isOfflineShown = true;
+            setLoading(false);
+        }
+
+        function hideOfflineOverlay() {
+            const overlay = document.getElementById('offlineOverlay');
+            if (overlay) overlay.style.display = 'none';
+            isOfflineShown = false;
+            consecutiveNetFailures = 0;
+        }
+
+        async function verifyRealInternet() {
+            if (navigator.onLine === false) return false;
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 5500);
+                await fetch(`${firebaseConfig.databaseURL}/.json?shallow=true&_=${Date.now()}`, {
+                    cache: 'no-store',
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function checkNetworkStatus(forceImmediate = false) {
+            if (navigator.onLine === false) {
+                showOfflineOverlay();
+                return false;
+            }
+            const online = await verifyRealInternet();
+            if (!online) {
+                consecutiveNetFailures++;
+                if (forceImmediate || consecutiveNetFailures >= 2) {
+                    showOfflineOverlay();
+                }
+                return false;
+            }
+            hideOfflineOverlay();
+            return true;
+        }
+
+        window.retryNetworkConnection = async function() {
+            const btn = document.getElementById('offlineRetryBtn');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'Checking...';
+            }
+            const ok = await checkNetworkStatus(true);
+            if (!ok && btn) {
+                btn.disabled = false;
+                btn.textContent = 'Retry';
+            }
+        };
+
+        if (navigator.onLine === false) showOfflineOverlay();
+        window.addEventListener('offline', () => showOfflineOverlay());
+        window.addEventListener('online', () => {
+            consecutiveNetFailures = 0;
+            checkNetworkStatus(false);
+        });
+        setInterval(() => {
+            if (navigator.onLine === false || isOfflineShown) {
+                checkNetworkStatus(false);
+            }
+        }, 15000);
+        document.addEventListener('DOMContentLoaded', () => {
+            checkNetworkStatus(false);
+        });
+
+        function isFinalStatus(status) {
+            const s = String(status || '').trim().toLowerCase();
+            return s === 'success' || s === 'successful' || s === 'rejected';
+        }
+
+        function isUserSuspended(u) {
+            if (!u || typeof u !== 'object') return false;
+            if (u.banned === true || u.isBanned === true || u.suspended === true || u.isSuspended === true) return true;
+            const status = String(u.status || u.accountStatus || u.banStatus || '').trim().toLowerCase();
+            return status === 'banned' || status === 'suspended' || status === 'blocked';
+        }
 
         function setLoading(show) {
             document.getElementById('loadingOverlay').classList.toggle('show', Boolean(show));
@@ -603,6 +1076,248 @@
         function sleep(ms) {
             return new Promise(resolve => setTimeout(resolve, ms));
         }
+
+        function syncMainBlur() {
+            const anyOpen = Array.from(document.querySelectorAll('.sub-page')).some(el => el.classList.contains('open'));
+            document.getElementById('mainWallet').classList.toggle('blurred', anyOpen);
+        }
+
+        function showShareStatus(msg, type) {
+            const el = document.getElementById('shareStatusMsg');
+            el.innerText = msg;
+            el.className = `feedback-msg msg-${type}`;
+            el.style.display = "block";
+        }
+
+        window.openShareSheet = () => {
+            if (!walletSettingsLoaded || walletSettings.balanceShareEnabled !== true) {
+                alert("Balance Share is currently disabled by admin.");
+                return;
+            }
+            foundRecipient = null;
+            document.getElementById('shareSearchInput').value = '';
+            document.getElementById('shareAmountInput').value = '';
+            document.getElementById('shareStatusMsg').style.display = 'none';
+            document.getElementById('foundUserCard').classList.remove('show');
+            document.getElementById('shareAmountSection').style.display = 'none';
+            showPage('sharePage');
+        };
+
+        window.searchRecipient = async () => {
+            if (!walletSettingsLoaded || walletSettings.balanceShareEnabled !== true) {
+                showShareStatus("Balance Share is currently disabled by admin.", "error");
+                return;
+            }
+
+            const rawQuery = document.getElementById('shareSearchInput').value.trim();
+            const lowerQuery = rawQuery.toLowerCase();
+            const digitsQuery = rawQuery.replace(/\D/g, '');
+            const isPhoneSearch = digitsQuery.length >= 7 && !rawQuery.includes('@');
+
+            foundRecipient = null;
+            document.getElementById('foundUserCard').classList.remove('show');
+            document.getElementById('shareAmountSection').style.display = 'none';
+            document.getElementById('shareStatusMsg').style.display = 'none';
+
+            if (!rawQuery) {
+                showShareStatus("Please email ya phone number enter karein!", "error");
+                return;
+            }
+
+            setLoading(true);
+            try {
+                const usersSnap = await get(ref(db, 'users'));
+                let matchedUid = null;
+                let matchedData = null;
+
+                if (usersSnap.exists()) {
+                    usersSnap.forEach((child) => {
+                        const u = child.val() || {};
+                        const uEmail = String(u.email || '').trim().toLowerCase();
+                        const uPhone = String(u.phone || '').replace(/\D/g, '');
+
+                        if (isPhoneSearch) {
+                            if (uPhone && uPhone === digitsQuery) {
+                                matchedUid = child.key;
+                                matchedData = u;
+                            }
+                        } else {
+                            if (uEmail && uEmail === lowerQuery) {
+                                matchedUid = child.key;
+                                matchedData = u;
+                            }
+                        }
+                    });
+                }
+
+                setLoading(false);
+
+                if (!matchedUid || !matchedData) {
+                    showShareStatus("No user found! Please email ya phone number check karein.", "error");
+                    return;
+                }
+
+                if (isUserSuspended(matchedData)) {
+                    showShareStatus("user id suspend", "error");
+                    return;
+                }
+
+                if (currentUser && matchedUid === currentUser.uid) {
+                    showShareStatus("Apne hi account par balance share nahi kar sakte!", "error");
+                    return;
+                }
+
+                const recName = matchedData.name || matchedData.displayName || 'No Name';
+                const recEmail = matchedData.email || rawQuery;
+                const recPhone = matchedData.phone || rawQuery;
+                const recDp = matchedData.profilePic || matchedData.photoURL || matchedData.dp || DEFAULT_DP;
+
+                foundRecipient = {
+                    uid: matchedUid,
+                    name: recName,
+                    email: recEmail,
+                    phone: recPhone,
+                    profilePic: recDp,
+                    searchedByPhone: isPhoneSearch
+                };
+
+                const dpEl = document.getElementById('foundUserDp');
+                const nameEl = document.getElementById('foundUserName');
+                const contactEl = document.getElementById('foundUserContact');
+
+                if (isPhoneSearch) {
+                    dpEl.style.display = 'none';
+                    nameEl.style.display = 'none';
+                    contactEl.innerText = recPhone;
+                } else {
+                    dpEl.src = recDp;
+                    dpEl.style.display = 'block';
+                    nameEl.innerText = recName;
+                    nameEl.style.display = 'block';
+                    contactEl.innerText = recEmail;
+                }
+
+                document.getElementById('foundUserCard').classList.add('show');
+                document.getElementById('shareAmountSection').style.display = 'block';
+            } catch (err) {
+                setLoading(false);
+                showShareStatus("Error! Net check karein.", "error");
+            }
+        };
+
+        window.executeBalanceShare = async () => {
+            if (!walletSettingsLoaded || walletSettings.balanceShareEnabled !== true) {
+                showShareStatus("Balance Share is currently disabled by admin.", "error");
+                return;
+            }
+            if (!currentUser) return alert("Login session nahi mila!");
+            if (!foundRecipient) {
+                showShareStatus("Pehlay user search karein!", "error");
+                return;
+            }
+
+            const amount = parseFloat(document.getElementById('shareAmountInput').value);
+            if (!amount || amount <= 0) {
+                showShareStatus("Sahi amount enter karein!", "error");
+                return;
+            }
+
+            if (amount > userBalance) {
+                showShareStatus("Insufficient balance!", "error");
+                return;
+            }
+
+            const btn = document.getElementById('btnShareSend');
+            btn.disabled = true;
+            setLoading(true);
+
+            try {
+                const recSnap = await get(ref(db, `users/${foundRecipient.uid}`));
+                const recData = recSnap.exists() ? recSnap.val() : {};
+                if (isUserSuspended(recData)) {
+                    setLoading(false);
+                    btn.disabled = false;
+                    document.getElementById('foundUserCard').classList.remove('show');
+                    document.getElementById('shareAmountSection').style.display = 'none';
+                    showShareStatus("user id suspend", "error");
+                    return;
+                }
+
+                const senderSnap = await get(ref(db, `users/${currentUser.uid}`));
+                const senderData = senderSnap.exists() ? senderSnap.val() : {};
+                const senderLatestBal = Number(senderData.wallet || userBalance);
+
+                if (amount > senderLatestBal) {
+                    setLoading(false);
+                    btn.disabled = false;
+                    showShareStatus("Insufficient balance!", "error");
+                    return;
+                }
+
+                const recLatestBal = Number(recData.wallet || 0);
+
+                const newSenderBal = Math.max(0, senderLatestBal - amount);
+                const newRecBal = recLatestBal + amount;
+                const nowTs = Date.now();
+                const txKey = 'share_' + nowTs + '_' + Math.random().toString(36).slice(2, 7);
+
+                const senderDisplayName = senderData.name || senderData.displayName || currentUser.displayName || 'No Name';
+                const senderEmail = senderData.email || currentUser.email || '';
+                const senderDp = senderData.profilePic || currentUser.photoURL || DEFAULT_DP;
+
+                const updates = {};
+                updates[`users/${currentUser.uid}/wallet`] = newSenderBal;
+                updates[`users/${foundRecipient.uid}/wallet`] = newRecBal;
+
+                updates[`users/${currentUser.uid}/walletHistory/${txKey}`] = {
+                    requestKey: txKey,
+                    type: 'share_sent',
+                    userId: currentUser.uid,
+                    amount: -amount,
+                    displayAmount: amount,
+                    toUid: foundRecipient.uid,
+                    toName: foundRecipient.name,
+                    toEmail: foundRecipient.email,
+                    toPhone: foundRecipient.phone,
+                    toDp: foundRecipient.profilePic,
+                    status: 'Success',
+                    statusLocked: true,
+                    timestamp: nowTs,
+                    note: `Apne ${foundRecipient.name} (${foundRecipient.searchedByPhone ? foundRecipient.phone : foundRecipient.email}) ko RS. ${amount} send kiye`
+                };
+
+                updates[`users/${foundRecipient.uid}/walletHistory/${txKey}`] = {
+                    requestKey: txKey,
+                    type: 'share_received',
+                    userId: foundRecipient.uid,
+                    amount: amount,
+                    displayAmount: amount,
+                    fromUid: currentUser.uid,
+                    fromName: senderDisplayName,
+                    fromEmail: senderEmail,
+                    fromDp: senderDp,
+                    status: 'Success',
+                    statusLocked: true,
+                    timestamp: nowTs,
+                    note: `Aapko ${senderDisplayName} (${senderEmail}) se RS. ${amount} receive hue`
+                };
+
+                await update(ref(db), updates);
+
+                setLoading(false);
+                btn.disabled = false;
+                showShareStatus(`RS. ${amount} successfully share ho gaye!`, "success");
+                document.getElementById('shareAmountInput').value = '';
+
+                setTimeout(() => {
+                    hidePage('sharePage');
+                }, 1300);
+            } catch (err) {
+                setLoading(false);
+                btn.disabled = false;
+                showShareStatus("Transfer failed! Net check karein.", "error");
+            }
+        };
 
         function readFileAsDataUrl(file) {
             return new Promise((resolve, reject) => {
@@ -635,32 +1350,98 @@
             });
         }
 
-        function mergeHistoryRecords(serverList, type) {
-            const existing = type === 'deposit' ? allDepositsData : allWithdrawalsData;
-            const optimisticPending = existing.filter(item =>
-                item._optimistic &&
-                !serverList.some(s =>
-                    (s.clientReqId && s.clientReqId === item.clientReqId) ||
-                    (type === 'deposit' && s.tid && item.tid && s.tid === item.tid && Number(s.amount) === Number(item.amount))
-                )
-            );
-            return serverList.concat(optimisticPending);
+        function getAdminMethodDetails(method) {
+            if (method === 'JazzCash') {
+                const num = (walletSettings.jazzCashNumber || walletSettings.jcNumber || walletSettings.jazzcashNumber || '').toString().trim();
+                const name = (walletSettings.jazzCashName || walletSettings.jcName || walletSettings.jazzcashName || '').toString().trim();
+                return { number: num, name: name, logo: JC_LOGO };
+            }
+            const num = (walletSettings.easyPaisaNumber || walletSettings.epNumber || walletSettings.easypaisaNumber || '').toString().trim();
+            const name = (walletSettings.easyPaisaName || walletSettings.epName || walletSettings.easypaisaName || '').toString().trim();
+            return { number: num, name: name, logo: EP_LOGO };
+        }
+
+        function rebuildPermanentHistory(type) {
+            const isDep = type === 'deposit';
+            const archiveMap = isDep ? archiveDepositsMap : archiveWithdrawalsMap;
+            const reqMap = isDep ? requestDepositsMap : requestWithdrawalsMap;
+            const prevList = isDep ? allDepositsData : allWithdrawalsData;
+
+            const mergedByKey = new Map();
+
+            Object.entries(archiveMap).forEach(([key, val]) => {
+                if (!val) return;
+                const reqKey = val.requestKey || key;
+                mergedByKey.set(reqKey, { id: reqKey, requestKey: reqKey, type, ...val });
+            });
+
+            Object.entries(reqMap).forEach(([reqKey, val]) => {
+                if (!val) return;
+                const existing = mergedByKey.get(reqKey) || {};
+                const locked = existing.statusLocked || isFinalStatus(existing.status);
+                const resolvedStatus = locked ? existing.status : (val.status || existing.status || 'Pending');
+                const resolvedReason = locked ? (existing.reason || val.reason || '') : (val.reason || existing.reason || '');
+                const reqTs = typeof val.timestamp === 'number' ? val.timestamp : (existing.timestamp || Date.now());
+                mergedByKey.set(reqKey, {
+                    ...existing,
+                    ...val,
+                    id: reqKey,
+                    requestKey: reqKey,
+                    type,
+                    status: resolvedStatus,
+                    statusLocked: locked || isFinalStatus(resolvedStatus),
+                    reason: resolvedReason,
+                    timestamp: reqTs,
+                    screenshot: val.screenshot || existing.screenshot || ''
+                });
+            });
+
+            prevList.forEach(item => {
+                if (!item || !item._optimistic) return;
+                const key = item.clientReqId || item.id;
+                const alreadyInServer = Array.from(mergedByKey.values()).some(m =>
+                    (m.clientReqId && item.clientReqId && m.clientReqId === item.clientReqId) ||
+                    (isDep && m.tid && item.tid && m.tid === item.tid && Number(m.amount) === Number(item.amount))
+                );
+                if (!alreadyInServer) mergedByKey.set(key, item);
+            });
+
+            const list = Array.from(mergedByKey.values());
+            if (isDep) allDepositsData = list;
+            else allWithdrawalsData = list;
+            updateStatsAndRender();
         }
 
         function applyWalletSettingsUI() {
+            const shareEnabled = walletSettingsLoaded && walletSettings.balanceShareEnabled === true;
+            const shareBtn = document.getElementById('shareBalanceBtn');
+            if (shareBtn) {
+                shareBtn.style.display = shareEnabled ? 'flex' : 'none';
+            }
+            if (!shareEnabled) {
+                hidePage('sharePage');
+            }
+
             const jcEnabled = walletSettings.jazzCashEnabled !== false;
             const epEnabled = walletSettings.easyPaisaEnabled !== false;
             const enabledCount = (jcEnabled ? 1 : 0) + (epEnabled ? 1 : 0);
 
-            document.getElementById('depMethodSection').style.display = enabledCount > 1 ? "block" : "none";
-            document.getElementById('depCardJC').style.display = jcEnabled ? "block" : "none";
-            document.getElementById('depCardEP').style.display = epEnabled ? "block" : "none";
+            const banner = document.getElementById('singleMethodBanner');
+            const bannerLogo = document.getElementById('singleMethodLogo');
+            const bannerLabel = document.getElementById('singleMethodLabel');
 
             if (enabledCount === 1) {
                 selectedDepMethod = jcEnabled ? 'JazzCash' : 'EasyPaisa';
-                document.getElementById('depCardJC').classList.toggle('selected', jcEnabled);
-                document.getElementById('depCardEP').classList.toggle('selected', epEnabled);
+                document.getElementById('depMethodSection').style.display = "none";
+                banner.style.display = "flex";
+                bannerLogo.src = selectedDepMethod === 'JazzCash' ? JC_LOGO : EP_LOGO;
+                bannerLabel.innerText = selectedDepMethod;
             } else {
+                banner.style.display = "none";
+                document.getElementById('depMethodSection').style.display = enabledCount > 1 ? "block" : "none";
+                document.getElementById('depCardJC').style.display = jcEnabled ? "block" : "none";
+                document.getElementById('depCardEP').style.display = epEnabled ? "block" : "none";
+
                 if (selectedDepMethod === 'JazzCash' && !jcEnabled) {
                     selectedDepMethod = "";
                     document.getElementById('depCardJC').classList.remove('selected');
@@ -679,15 +1460,39 @@
         }
 
         onValue(ref(db, 'settings/wallet'), (snap) => {
+            walletSettingsLoaded = true;
             if (snap.exists()) {
-                walletSettings = { ...walletSettings, ...snap.val() };
+                const raw = snap.val() || {};
+                walletSettings = {
+                    ...walletSettings,
+                    ...raw,
+                    balanceShareEnabled: raw.balanceShareEnabled === true
+                };
+            } else {
+                walletSettings.balanceShareEnabled = false;
             }
+            try {
+                localStorage.setItem(SHARE_CACHE_KEY, String(walletSettings.balanceShareEnabled === true));
+            } catch (_) {}
             applyWalletSettingsUI();
         });
 
-        window.showPage = (id) => document.getElementById(id).style.display = "block";
-        window.hidePage = (id) => document.getElementById(id).style.display = "none";
-        
+        window.showPage = (id) => {
+            document.getElementById(id).classList.add('open');
+            syncMainBlur();
+        };
+
+        window.hidePage = (id) => {
+            document.getElementById(id).classList.remove('open');
+            syncMainBlur();
+        };
+
+        window.handleBackdropClose = (event, id) => {
+            if (event.target && event.target.id === id) {
+                hidePage(id);
+            }
+        };
+
         window.selMethod = (m) => {
             selectedMethod = m;
             document.getElementById('cardJC').classList.toggle('selected', m === 'JazzCash');
@@ -700,6 +1505,7 @@
             selectedDepMethod = m;
             document.getElementById('depCardJC').classList.toggle('selected', m === 'JazzCash');
             document.getElementById('depCardEP').classList.toggle('selected', m === 'EasyPaisa');
+            document.getElementById('depStatusMsg').style.display = "none";
         };
 
         window.proceedToDepStep2 = () => {
@@ -709,25 +1515,27 @@
             const epEnabled = walletSettings.easyPaisaEnabled !== false;
             const enabledCount = (jcEnabled ? 1 : 0) + (epEnabled ? 1 : 0);
 
-            if (enabledCount === 1 && !selectedDepMethod) {
+            if (enabledCount === 0) return showStatus("Deposit methods are currently disabled!", "error");
+            if (enabledCount === 1) {
                 selectedDepMethod = jcEnabled ? 'JazzCash' : 'EasyPaisa';
             }
 
-            if(!selectedDepMethod) return showStatus("Please select a deposit method (JazzCash or EasyPaisa)!", "error");
-            if(!amount || amount < minDep) return showStatus(`Minimum ${minDep} RS required for deposit!`, "error");
+            if (!selectedDepMethod) return showStatus("Please select a deposit method (JazzCash or EasyPaisa)!", "error");
+            if (!amount || amount < minDep) return showStatus(`Minimum ${minDep} RS required for deposit!`, "error");
 
             document.getElementById('depStatusMsg').style.display = "none";
 
-            const accName = selectedDepMethod === 'JazzCash' ? 'MUHAMMAD SAQIB' : 'REHMAT JAN';
-            const logoUrl = selectedDepMethod === 'JazzCash' ? 'https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png' : 'https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png';
-            
+            const adminInfo = getAdminMethodDetails(selectedDepMethod);
+            const displayNumber = adminInfo.number || 'Not Set by Admin';
+            const displayName = adminInfo.name || 'Not Set by Admin';
+
             document.getElementById('depInfoBox').innerHTML = `
-                <img src="${logoUrl}" style="width: 65px; height: 65px; object-fit: contain; border-radius: 50%; margin: 0 auto 12px; display: block; background: #000; border: 1px solid #333;">
+                <img src="${adminInfo.logo}" style="width: 65px; height: 65px; object-fit: contain; border-radius: 50%; margin: 0 auto 12px; display: block; background: #000; border: 1.5px solid var(--border-gold);">
                 <h2 style="color:var(--accent-yellow); margin-bottom:5px; font-weight: 900;">${selectedDepMethod}</h2>
                 <p style="font-size: 13px; opacity: 0.8;">Is number par payment bhejein:</p>
-                <h3 style="letter-spacing: 2px; margin:10px 0; font-size: 22px; color: #fff;">03275703761</h3>
-                <p style="font-size: 14px;">Name: <b style="color: var(--accent-yellow);">${accName}</b></p>
-                <p style="font-size: 13px; margin-top: 10px; color: #2ecc71;">Amount: <b>RS. ${amount}</b></p>
+                <h3 style="letter-spacing: 1.6px; margin:10px 0; font-size: 21px; color: #fff;">${displayNumber}</h3>
+                <p style="font-size: 14px;">Name: <b style="color: var(--accent-yellow);">${displayName}</b></p>
+                <p style="font-size: 13px; margin-top: 10px; color: #34d399;">Amount: <b>RS. ${amount}</b></p>
             `;
 
             document.getElementById('depStep1').classList.remove('active-step');
@@ -746,9 +1554,9 @@
 
         window.saveAccount = () => {
             const name = document.getElementById('accName').value.trim();
-            const num = document.getElementById('accNum').value;
-            if(!selectedMethod || !name || num.length < 11) return alert("Sahi details bharein!");
-            localStorage.setItem('savedAcc', JSON.stringify({selectedMethod, name, num}));
+            const num = document.getElementById('accNum').value.trim();
+            if (!selectedMethod || !name || !/^(03)[0-9]{9}$/.test(num)) return alert("Sahi details bharein!");
+            localStorage.setItem('savedAcc', JSON.stringify({ selectedMethod, name, num }));
             updateAccountUI();
             alert("Account Details Saved!");
             hidePage('accountPage');
@@ -756,8 +1564,8 @@
 
         function updateAccountUI() {
             const saved = JSON.parse(localStorage.getItem('savedAcc'));
-            if(saved) {
-                const logoUrl = saved.selectedMethod === 'JazzCash' ? 'https://i.ibb.co/svnPfnbR/file-000000006bcc81fd839c55d076e522f7.png' : 'https://i.ibb.co/Zz0hY5pd/file-000000001c388230825af4133215f18c.png';
+            if (saved) {
+                const logoUrl = saved.selectedMethod === 'JazzCash' ? JC_LOGO : EP_LOGO;
                 document.getElementById('accLogoImg').src = logoUrl;
                 document.getElementById('accLogoImg').style.display = "block";
                 document.getElementById('accStatusName').innerText = saved.selectedMethod + " (" + saved.name + ")";
@@ -773,7 +1581,7 @@
                     userBalance = snap.val() || 0;
                     document.getElementById('displayBalance').innerText = "RS. " + userBalance;
                 });
-                
+
                 loadUserHistoryAndStats(user.uid);
                 updateAccountUI();
                 watchForNotifications();
@@ -781,33 +1589,58 @@
         });
 
         function loadUserHistoryAndStats(uid) {
-            onValue(query(ref(db, 'Requests/Deposits'), orderByChild('userId'), equalTo(uid)), snap => {
-                const serverDeposits = [];
+            onValue(ref(db, 'users/' + uid + '/walletHistory'), snap => {
+                archiveDepositsMap = {};
+                archiveWithdrawalsMap = {};
+                archiveSharesMap = {};
                 snap.forEach(c => {
-                    serverDeposits.push({ id: c.key, type: 'deposit', ...c.val() });
+                    const val = c.val() || {};
+                    const key = val.requestKey || c.key;
+                    const locked = Boolean(val.statusLocked || isFinalStatus(val.status));
+                    const entry = { ...val, requestKey: key, statusLocked: locked };
+                    if (val.type === 'withdraw') archiveWithdrawalsMap[key] = entry;
+                    else if (val.type === 'share_sent' || val.type === 'share_received') archiveSharesMap[key] = entry;
+                    else archiveDepositsMap[key] = entry;
                 });
-                allDepositsData = mergeHistoryRecords(serverDeposits, 'deposit');
-                updateStatsAndRender();
+                allSharesData = Object.values(archiveSharesMap);
+                rebuildPermanentHistory('deposit');
+                rebuildPermanentHistory('withdraw');
+            });
+
+            onValue(query(ref(db, 'Requests/Deposits'), orderByChild('userId'), equalTo(uid)), snap => {
+                requestDepositsMap = {};
+                const archiveUpdates = {};
+                snap.forEach(c => {
+                    const val = c.val() || {};
+                    requestDepositsMap[c.key] = val;
+                    const arch = archiveDepositsMap[c.key] || {};
+                    const alreadyLocked = Boolean(arch.statusLocked || isFinalStatus(arch.status));
+                    if (!alreadyLocked && val.status) {
+                        archiveUpdates[`users/${uid}/walletHistory/${c.key}/status`] = val.status;
+                        if (isFinalStatus(val.status)) archiveUpdates[`users/${uid}/walletHistory/${c.key}/statusLocked`] = true;
+                    }
+                    if (val.reason) archiveUpdates[`users/${uid}/walletHistory/${c.key}/reason`] = val.reason;
+                });
+                if (Object.keys(archiveUpdates).length > 0) update(ref(db), archiveUpdates).catch(() => {});
+                rebuildPermanentHistory('deposit');
             });
 
             onValue(query(ref(db, 'Requests/Withdrawals'), orderByChild('userId'), equalTo(uid)), snap => {
-                const serverWithdrawals = [];
+                requestWithdrawalsMap = {};
+                const archiveUpdates = {};
                 snap.forEach(c => {
-                    serverWithdrawals.push({ id: c.key, type: 'withdraw', ...c.val() });
+                    const val = c.val() || {};
+                    requestWithdrawalsMap[c.key] = val;
+                    const arch = archiveWithdrawalsMap[c.key] || {};
+                    const alreadyLocked = Boolean(arch.statusLocked || isFinalStatus(arch.status));
+                    if (!alreadyLocked && val.status) {
+                        archiveUpdates[`users/${uid}/walletHistory/${c.key}/status`] = val.status;
+                        if (isFinalStatus(val.status)) archiveUpdates[`users/${uid}/walletHistory/${c.key}/statusLocked`] = true;
+                    }
+                    if (val.reason) archiveUpdates[`users/${uid}/walletHistory/${c.key}/reason`] = val.reason;
                 });
-                allWithdrawalsData = mergeHistoryRecords(serverWithdrawals, 'withdraw');
-                updateStatsAndRender();
-            });
-
-            onValue(ref(db, 'refunds/' + uid), snap => {
-                const list = [];
-                if (snap.exists()) {
-                    snap.forEach(c => {
-                        list.push({ id: c.key, type: 'refund', ...c.val() });
-                    });
-                }
-                allRefundsData = list;
-                renderHistoryList();
+                if (Object.keys(archiveUpdates).length > 0) update(ref(db), archiveUpdates).catch(() => {});
+                rebuildPermanentHistory('withdraw');
             });
         }
 
@@ -822,10 +1655,10 @@
         function updateStatsAndRender() {
             const depCount = allDepositsData.length;
             const witCount = allWithdrawalsData.length;
-            
+
             let approvedCount = 0;
-            allDepositsData.forEach(d => { if(d.status === "Success" || d.status === "Successful") approvedCount++; });
-            allWithdrawalsData.forEach(w => { if(w.status === "Success" || w.status === "Successful") approvedCount++; });
+            allDepositsData.forEach(d => { if (d.status === "Success" || d.status === "Successful") approvedCount++; });
+            allWithdrawalsData.forEach(w => { if (w.status === "Success" || w.status === "Successful") approvedCount++; });
 
             document.getElementById('statDepositsCount').innerText = depCount;
             document.getElementById('statWithdrawalsCount').innerText = witCount;
@@ -838,13 +1671,11 @@
             const listContainer = document.getElementById('unifiedHistoryList');
             let combined = [];
 
-            if (currentFilter === 'all' || currentFilter === 'deposit') {
+            if (currentFilter === 'all') {
+                combined = combined.concat(allDepositsData, allWithdrawalsData, allSharesData);
+            } else if (currentFilter === 'deposit') {
                 combined = combined.concat(allDepositsData);
-                if (currentFilter === 'all') {
-                    combined = combined.concat(allRefundsData);
-                }
-            }
-            if (currentFilter === 'all' || currentFilter === 'withdraw') {
+            } else if (currentFilter === 'withdraw') {
                 combined = combined.concat(allWithdrawalsData);
             }
 
@@ -861,38 +1692,53 @@
 
             listContainer.innerHTML = "";
             combined.forEach(item => {
+                if (item.type === 'share_sent' || item.type === 'share_received') {
+                    const isSent = item.type === 'share_sent';
+                    const amt = Math.abs(Number(item.displayAmount || item.amount || 0));
+                    const pName = isSent ? (item.toName || 'No Name') : (item.fromName || 'No Name');
+                    const pEmail = isSent ? (item.toEmail || item.toPhone || '') : (item.fromEmail || '');
+                    const pDp = (isSent ? item.toDp : item.fromDp) || DEFAULT_DP;
+
+                    listContainer.innerHTML += `
+                        <div class="history-item share-history">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+                                <b style="color:${isSent ? '#fb7185' : '#34d399'};">${isSent ? '-' : '+'}RS. ${amt}</b>
+                                <span style="background:rgba(251,191,36,0.15); color:var(--accent-yellow); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">
+                                    ${isSent ? 'BALANCE SENT' : 'BALANCE RECEIVED'}
+                                </span>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+                                <img src="${pDp}" style="width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--accent-yellow);" alt="DP">
+                                <div>
+                                    <div style="font-size:13px; font-weight:700; color:#fff;">${pName}</div>
+                                    <div style="font-size:11.5px; color:#94a3b8;">${pEmail}</div>
+                                </div>
+                            </div>
+                            <small style="color:#94a3b8;">${formatT(item.timestamp)}</small>
+                        </div>`;
+                    return;
+                }
+
                 const isRejected = item.status === "Rejected";
                 let historyClass = "history-item";
-                if(isRejected) historyClass += " rejected-history";
-                if(item.type === 'refund') historyClass += " refund-history";
-                let statusColor = isRejected ? "#e74c3c" : (item.type === 'refund' ? "var(--ep-green)" : "var(--jazz-yellow)");
-                let reasonHtml = (isRejected && item.reason) ? `<br><span style="color:#ff6b6b; font-size:12px;">Reason: <b>${item.reason}</b></span>` : '';
+                if (isRejected) historyClass += " rejected-history";
+                let statusColor = isRejected ? "#fb7185" : "var(--jazz-yellow)";
+                let reasonHtml = (isRejected && item.reason) ? `<br><span style="color:#fb7185; font-size:12px;">Reason: <b>${item.reason}</b></span>` : '';
 
-                if (item.type === 'refund') {
-                    listContainer.innerHTML += `
-                        <div class="${historyClass}">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                                <b>+ RS. ${item.amount}</b>
-                                <span style="background:rgba(46,204,113,0.15); color:var(--ep-green); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">REFUND</span>
-                            </div>
-                            Match ID: <b>${item.tourneyNum || 'N/A'}</b><br>
-                            Status: <span style="color:${statusColor}; font-weight:bold;">Refunded to Wallet</span>
-                            <br><small style="color:#aaa;">${formatT(item.timestamp)}</small>
-                        </div>`;
-                } else if (item.type === 'deposit') {
+                if (item.type === 'deposit') {
                     const imgSrc = item.screenshot || item.previewUrl || '';
                     let ssHtml = imgSrc ? `<img src="${imgSrc}" class="history-ss" onclick="window.open(this.src, '_blank')">` : '';
                     listContainer.innerHTML += `
                         <div class="${historyClass}">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                                 <b>RS. ${item.amount}</b>
-                                <span style="background:rgba(245,166,35,0.15); color:var(--accent-yellow); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">DEPOSIT (${item.method || 'JazzCash'})</span>
+                                <span style="background:rgba(251,191,36,0.15); color:var(--accent-yellow); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">DEPOSIT (${item.method || 'JazzCash'})</span>
                             </div>
                             TID: ${item.tid}<br>
                             Status: <span style="color:${statusColor}; font-weight:bold;">${item.status}</span>
                             ${reasonHtml}
                             ${ssHtml}
-                            <br><small style="color:#aaa;">${formatT(item.timestamp)}</small>
+                            <br><small style="color:#94a3b8;">${formatT(item.timestamp)}</small>
                         </div>`;
                 } else {
                     const uMethod = item.selectedMethod || item.method || 'Account';
@@ -903,21 +1749,21 @@
                         <div class="${historyClass}">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                                 <b>RS. ${item.amount}</b>
-                                <span style="background:rgba(46,204,113,0.15); color:var(--ep-green); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">WITHDRAW</span>
+                                <span style="background:rgba(16,185,129,0.15); color:var(--ep-green); font-size:10px; padding:2px 8px; border-radius:6px; font-weight:bold;">WITHDRAW</span>
                             </div>
                             Method: <span style="color:var(--accent-yellow); text-transform:uppercase;">${uMethod}</span><br>
                             Name: <b>${uName}</b><br>
-                            Number: <b style="color:#4ed1ff">${uNum}</b><br>
+                            Number: <b style="color:#38bdf8">${uNum}</b><br>
                             Status: <span style="color:${statusColor}; font-weight:bold;">${item.status}</span>
                             ${reasonHtml}
-                            <br><small style="color:#aaa;">${formatT(item.timestamp)}</small>
+                            <br><small style="color:#94a3b8;">${formatT(item.timestamp)}</small>
                         </div>`;
                 }
             });
         }
 
         async function sendToNotifications(type, amount, status) {
-            if(!currentUser) return;
+            if (!currentUser) return;
             const notifRef = ref(db, 'notifications/' + currentUser.uid);
             await push(notifRef, {
                 title: type + " Updated",
@@ -931,9 +1777,9 @@
             onValue(query(ref(db, 'Requests/Deposits'), orderByChild('userId'), equalTo(currentUser.uid)), snap => {
                 snap.forEach(child => {
                     const data = child.val();
-                    if(data.status === "Success" || data.status === "Successful") {
+                    if (data.status === "Success" || data.status === "Successful") {
                         const notifiedKey = 'notif_dep_' + child.key;
-                        if(!localStorage.getItem(notifiedKey)) {
+                        if (!localStorage.getItem(notifiedKey)) {
                             sendToNotifications("Deposit", data.amount, data.status);
                             localStorage.setItem(notifiedKey, 'true');
                         }
@@ -944,9 +1790,9 @@
             onValue(query(ref(db, 'Requests/Withdrawals'), orderByChild('userId'), equalTo(currentUser.uid)), snap => {
                 snap.forEach(child => {
                     const data = child.val();
-                    if(data.status === "Success" || data.status === "Successful") {
+                    if (data.status === "Success" || data.status === "Successful") {
                         const notifiedKey = 'notif_wit_' + child.key;
-                        if(!localStorage.getItem(notifiedKey)) {
+                        if (!localStorage.getItem(notifiedKey)) {
                             sendToNotifications("Withdrawal", data.amount, data.status);
                             localStorage.setItem(notifiedKey, 'true');
                         }
@@ -960,7 +1806,7 @@
             el.innerText = msg;
             el.className = `feedback-msg msg-${type}`;
             el.style.display = "block";
-            if(type === 'success') setTimeout(() => { el.style.display = "none"; }, 4000);
+            if (type === 'success') setTimeout(() => { el.style.display = "none"; }, 4000);
         };
 
         document.getElementById('btnDeposit').onclick = async () => {
@@ -969,8 +1815,8 @@
             const tid = document.getElementById('depTID').value.trim();
             const file = document.getElementById('depFile').files[0];
 
-            if(!currentUser) return alert("Login session nahi mila!");
-            if(!tid || !file) return alert("TID aur Screenshot dono lazmi hain!");
+            if (!currentUser) return alert("Login session nahi mila!");
+            if (!tid || !file) return alert("TID aur Screenshot dono lazmi hain!");
 
             btn.disabled = true;
             setLoading(true);
@@ -978,12 +1824,12 @@
             try {
                 const snap = await get(ref(db, 'Requests/Deposits'));
                 let isDuplicate = false;
-                if(snap.exists()){
+                if (snap.exists()) {
                     const allDeposits = snap.val();
                     isDuplicate = Object.values(allDeposits).some(d => d.tid === tid);
                 }
 
-                if(isDuplicate) {
+                if (isDuplicate) {
                     setLoading(false);
                     alert("This TID is already used by a user!");
                     btn.disabled = false;
@@ -1005,6 +1851,7 @@
                     screenshot: '',
                     previewUrl: instantPreview,
                     status: "Pending",
+                    statusLocked: false,
                     timestamp: nowTs,
                     _optimistic: true
                 });
@@ -1012,7 +1859,9 @@
 
                 const bgUploadPromise = (async () => {
                     const screenshotDataUrl = await compressImageToDataUrl(file);
-                    await push(ref(db, 'Requests/Deposits'), {
+                    const newDepRef = push(ref(db, 'Requests/Deposits'));
+                    const reqKey = newDepRef.key;
+                    const payload = {
                         clientReqId,
                         userId: currentUser.uid,
                         method: selectedDepMethod,
@@ -1021,7 +1870,23 @@
                         screenshot: screenshotDataUrl,
                         status: "Pending",
                         timestamp: serverTimestamp()
-                    });
+                    };
+                    await set(newDepRef, payload);
+
+                    const archivePayload = {
+                        requestKey: reqKey,
+                        clientReqId,
+                        type: 'deposit',
+                        userId: currentUser.uid,
+                        method: selectedDepMethod,
+                        amount,
+                        tid,
+                        screenshot: screenshotDataUrl.length < 350000 ? screenshotDataUrl : '',
+                        status: "Pending",
+                        statusLocked: false,
+                        timestamp: nowTs
+                    };
+                    await set(ref(db, `users/${currentUser.uid}/walletHistory/${reqKey}`), archivePayload);
                 })().catch((uploadErr) => {
                     console.error("Background deposit upload error:", uploadErr);
                     allDepositsData = allDepositsData.filter(d => d.clientReqId !== clientReqId);
@@ -1036,6 +1901,8 @@
                 document.getElementById('depTID').value = "";
                 document.getElementById('depFile').value = "";
                 selectedDepMethod = "";
+                document.getElementById('depCardJC').classList.remove('selected');
+                document.getElementById('depCardEP').classList.remove('selected');
                 applyWalletSettingsUI();
                 document.getElementById('depStep2').classList.remove('active-step');
                 document.getElementById('depStep1').classList.add('active-step');
@@ -1055,11 +1922,11 @@
             const amount = parseFloat(document.getElementById('witAmount').value);
             const minWit = Number(walletSettings.minWithdraw) || 200;
             const saved = JSON.parse(localStorage.getItem('savedAcc'));
-            
-            if(!currentUser) return alert("Login session nahi mila!");
-            if(!saved) return alert("Account details set karein!");
-            if(!amount || amount < minWit) return alert(`Min withdraw ${minWit} RS!`);
-            if(amount > userBalance) return alert("Balance kam hai!");
+
+            if (!currentUser) return alert("Login session nahi mila!");
+            if (!saved) return alert("Account details set karein!");
+            if (!amount || amount < minWit) return alert(`Min withdraw ${minWit} RS!`);
+            if (amount > userBalance) return alert("Balance kam hai!");
 
             btn.disabled = true;
             setLoading(true);
@@ -1079,6 +1946,7 @@
                 amount,
                 ...saved,
                 status: "Pending",
+                statusLocked: false,
                 timestamp: nowTs,
                 _optimistic: true
             });
@@ -1086,6 +1954,7 @@
 
             const bgWithdrawPromise = (async () => {
                 const newWitRef = push(ref(db, 'Requests/Withdrawals'));
+                const reqKey = newWitRef.key;
                 await set(newWitRef, {
                     clientReqId,
                     userId: currentUser.uid,
@@ -1093,6 +1962,18 @@
                     ...saved,
                     status: "Pending",
                     timestamp: serverTimestamp()
+                });
+
+                await set(ref(db, `users/${currentUser.uid}/walletHistory/${reqKey}`), {
+                    requestKey: reqKey,
+                    clientReqId,
+                    type: 'withdraw',
+                    userId: currentUser.uid,
+                    amount,
+                    ...saved,
+                    status: "Pending",
+                    statusLocked: false,
+                    timestamp: nowTs
                 });
 
                 const currentWalletSnap = await get(ref(db, 'users/' + currentUser.uid + '/wallet'));
