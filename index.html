@@ -50,9 +50,48 @@
             -webkit-overflow-scrolling: touch;
         }
 
+        /* --- WINTERLAND SNOWFALL CANVAS --- */
+        #winterSnowCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 999;
+            opacity: 0;
+            transition: opacity 0.45s ease;
+            touch-action: none;
+        }
+        #winterSnowCanvas.is-active {
+            opacity: 1;
+        }
+        #winterSnowCanvas.is-erasing {
+            pointer-events: auto;
+        }
+
+        #snowEraseBadge {
+            position: fixed;
+            top: 74px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.92);
+            color: #e0f2fe;
+            border: 1px solid rgba(125, 211, 252, 0.55);
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            z-index: 1001;
+            display: none;
+            pointer-events: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+        }
+
         .main-content {
             padding: 0.9rem 1rem 1.2rem;
             contain: layout style;
+            position: relative;
+            z-index: 2;
         }
 
         .section { display: none; }
@@ -630,6 +669,9 @@
 </head>
 <body>
 
+<canvas id="winterSnowCanvas" aria-hidden="true"></canvas>
+<div id="snowEraseBadge"><i class="fa-solid fa-eraser"></i> Snow Wipe Mode (2x tap to exit)</div>
+
 <div id="globalLoaderEl" style="display:flex; opacity:1;">
     <iframe src="loading.html" style="width:100%; height:100%; border:none; background:#090914;"></iframe>
 </div>
@@ -760,23 +802,288 @@
 
     const CURRENT_APP_VERSION = "2.2";
 
-    function checkAppVersion() {
-        const versionRef = ref(db, 'settings');
-        onValue(versionRef, (snapshot) => {
+    /* --- HEAVY WINTERLAND SNOWFALL + ACCUMULATION + TILT SLIDE + DOUBLE-TAP WIPE --- */
+    const snowEngine = (() => {
+        const canvas = getElement('winterSnowCanvas');
+        const badge = getElement('snowEraseBadge');
+        const ctx = canvas ? canvas.getContext('2d') : null;
+
+        let flakes = [];
+        let pile = [];          // height of snow above ground per column
+        let pileCols = 0;
+        const colWidth = 6;
+        let rafId = null;
+        let enabled = false;
+        let eraseMode = false;
+        let eraseTimer = null;
+        let isWiping = false;
+        let lastTapTime = 0;
+        let windPhase = 0;
+        let tiltForce = 0;    // -1 to +1 from deviceorientation
+
+        function getMaxPileHeight() {
+            // Reaches up to the bottom navigation bar level (~96px from bottom)
+            return Math.max(58, Math.min(118, window.innerHeight * 0.14));
+        }
+
+        function resize() {
+            if (!canvas) return;
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            canvas.width = Math.floor(w * dpr);
+            canvas.height = Math.floor(h * dpr);
+            canvas.style.width = w + 'px';
+            canvas.style.height = h + 'px';
+            if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const nextCols = Math.max(12, Math.ceil(w / colWidth));
+            if (nextCols !== pileCols) {
+                const nextPile = new Float32Array(nextCols);
+                for (let i = 0; i < nextCols; i++) {
+                    nextPile[i] = pile[i % Math.max(1, pileCols)] || 0;
+                }
+                pile = nextPile;
+                pileCols = nextCols;
+            }
+        }
+
+        function createFlakes() {
+            const count = window.innerWidth < 540 ? 150 : 240;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            flakes = Array.from({ length: count }, () => {
+                const depth = Math.random();
+                return {
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: 1.2 + depth * 3.5,
+                    vy: 0.42 + depth * 1.15, // slow, gentle winter fall
+                    vx: (Math.random() - 0.5) * 0.45,
+                    sway: Math.random() * Math.PI * 2,
+                    swaySpeed: 0.006 + depth * 0.012,
+                    alpha: 0.42 + depth * 0.56
+                };
+            });
+        }
+
+        function setEraseMode(active) {
+            eraseMode = Boolean(active);
+            if (!canvas) return;
+            canvas.classList.toggle('is-erasing', eraseMode);
+            if (badge) badge.style.display = eraseMode ? 'inline-flex' : 'none';
+            clearTimeout(eraseTimer);
+            if (eraseMode) {
+                eraseTimer = setTimeout(() => setEraseMode(false), 12000);
+            }
+        }
+
+        function eraseAt(clientX, clientY) {
+            const radius = 58;
+            // Remove falling flakes near finger
+            for (let i = flakes.length - 1; i >= 0; i--) {
+                const f = flakes[i];
+                const dx = f.x - clientX;
+                const dy = f.y - clientY;
+                if (dx * dx + dy * dy < radius * radius) {
+                    f.y = -12 - Math.random() * 60;
+                    f.x = Math.random() * window.innerWidth;
+                }
+            }
+            // Carve piled snow near finger
+            const h = window.innerHeight;
+            const centerCol = Math.floor(clientX / colWidth);
+            const colSpan = Math.ceil(radius / colWidth);
+            for (let c = centerCol - colSpan; c <= centerCol + colSpan; c++) {
+                if (c < 0 || c >= pileCols) continue;
+                const dist = Math.abs(c - centerCol) * colWidth;
+                if (dist < radius) {
+                    const falloff = 1 - dist / radius;
+                    const groundY = h - pile[c];
+                    if (clientY >= groundY - radius * 0.7) {
+                        pile[c] = Math.max(0, pile[c] - falloff * 34);
+                    }
+                }
+            }
+        }
+
+        function updatePilePhysics() {
+            const maxH = getMaxPileHeight();
+            // Smoothly slide piled snow toward tilt direction
+            for (let i = 0; i < pileCols; i++) {
+                if (pile[i] > maxH) pile[i] = maxH;
+                const neighborIdx = tiltForce > 0.08 ? i + 1 : (tiltForce < -0.08 ? i - 1 : -1);
+                if (neighborIdx >= 0 && neighborIdx < pileCols) {
+                    const diff = pile[i] - pile[neighborIdx];
+                    if (diff > 1.2) {
+                        const transfer = Math.min(diff * 0.14, Math.abs(tiltForce) * 1.4);
+                        pile[i] -= transfer;
+                        pile[neighborIdx] = Math.min(maxH, pile[neighborIdx] + transfer);
+                    }
+                } else {
+                    // Gentle natural leveling
+                    const prev = i > 0 ? pile[i - 1] : pile[i];
+                    const next = i < pileCols - 1 ? pile[i + 1] : pile[i];
+                    const avg = (prev + next) * 0.5;
+                    pile[i] += (avg - pile[i]) * 0.025;
+                }
+            }
+        }
+
+        function drawPile(h) {
+            if (!ctx || !pileCols) return;
+            ctx.beginPath();
+            ctx.moveTo(0, h);
+            for (let i = 0; i < pileCols; i++) {
+                const x = i * colWidth;
+                const y = h - pile[i];
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(window.innerWidth, h);
+            ctx.closePath();
+
+            const grad = ctx.createLinearGradient(0, h - getMaxPileHeight(), 0, h);
+            grad.addColorStop(0, 'rgba(240, 249, 255, 0.92)');
+            grad.addColorStop(1, 'rgba(186, 230, 253, 0.72)');
+            ctx.fillStyle = grad;
+            ctx.fill();
+        }
+
+        function draw() {
+            if (!enabled || !ctx) return;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            const maxH = getMaxPileHeight();
+            ctx.clearRect(0, 0, w, h);
+
+            windPhase += 0.004;
+            const breeze = Math.sin(windPhase) * 0.35 + tiltForce * 2.4;
+
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                f.sway += f.swaySpeed;
+                f.x += f.vx + breeze * (0.45 + f.r * 0.18) + Math.sin(f.sway) * 0.35;
+                f.y += f.vy;
+
+                if (f.x > w + 14) f.x = -14;
+                if (f.x < -14) f.x = w + 14;
+
+                const col = Math.max(0, Math.min(pileCols - 1, Math.floor(f.x / colWidth)));
+                const surfaceY = h - (pile[col] || 0);
+
+                if (f.y >= surfaceY - 1) {
+                    // Accumulate onto the ground pile up to bottom nav height
+                    if (pile[col] < maxH) {
+                        const add = 0.45 + f.r * 0.18;
+                        pile[col] = Math.min(maxH, pile[col] + add);
+                        if (col > 0) pile[col - 1] = Math.min(maxH, pile[col - 1] + add * 0.25);
+                        if (col < pileCols - 1) pile[col + 1] = Math.min(maxH, pile[col + 1] + add * 0.25);
+                    }
+                    f.y = -10 - Math.random() * 25;
+                    f.x = Math.random() * w;
+                }
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(240, 249, 255, ${f.alpha.toFixed(2)})`;
+                ctx.fill();
+            }
+
+            updatePilePhysics();
+            drawPile(h);
+
+            rafId = requestAnimationFrame(draw);
+        }
+
+        function setEnabled(isOn) {
+            enabled = Boolean(isOn);
+            if (!canvas) return;
+
+            if (enabled) {
+                resize();
+                if (!flakes.length) createFlakes();
+                canvas.classList.add('is-active');
+                if (!rafId) rafId = requestAnimationFrame(draw);
+            } else {
+                setEraseMode(false);
+                canvas.classList.remove('is-active');
+                if (rafId) {
+                    cancelAnimationFrame(rafId);
+                    rafId = null;
+                }
+                if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+            }
+        }
+
+        // Double-tap anywhere toggles Snow Wipe / Eraser mode
+        document.addEventListener('pointerup', (e) => {
+            if (!enabled) return;
+            const now = Date.now();
+            if (now - lastTapTime < 320) {
+                setEraseMode(!eraseMode);
+                if (eraseMode) eraseAt(e.clientX, e.clientY);
+                lastTapTime = 0;
+            } else {
+                lastTapTime = now;
+            }
+        }, { passive: true });
+
+        if (canvas) {
+            canvas.addEventListener('pointerdown', (e) => {
+                if (!eraseMode) return;
+                isWiping = true;
+                eraseAt(e.clientX, e.clientY);
+            });
+            canvas.addEventListener('pointermove', (e) => {
+                if (!eraseMode || !isWiping) return;
+                eraseAt(e.clientX, e.clientY);
+            });
+            const stopWipe = () => { isWiping = false; };
+            canvas.addEventListener('pointerup', stopWipe);
+            canvas.addEventListener('pointercancel', stopWipe);
+        }
+
+        // Device tilt slides snowfall & accumulated pile
+        window.addEventListener('deviceorientation', (e) => {
+            if (typeof e.gamma !== 'number') return;
+            const clamped = Math.max(-35, Math.min(35, e.gamma));
+            tiltForce = clamped / 35;
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            if (!enabled) return;
+            resize();
+            createFlakes();
+        }, { passive: true });
+
+        return { setEnabled };
+    })();
+
+    function checkAppVersionAndWinterland() {
+        const settingsRef = ref(db, 'settings');
+        onValue(settingsRef, (snapshot) => {
             if (snapshot.exists()) {
                 const data = snapshot.val();
-                const latestVersion = String(data.appVersion || "1.2");
+                appSettings = data;
+
+                // 1) App Update Check
+                const latestVersion = String(data.appVersion || "2.2");
                 const updateUrl = data.apkUpdateUrl || "#";
-                
+                const updateOverlay = getElement('updateOverlay');
+                const updateLinkBtn = getElement('updateLinkBtn');
+
                 if (latestVersion !== CURRENT_APP_VERSION) {
-                    const updateOverlay = getElement('updateOverlay');
-                    const updateLinkBtn = getElement('updateLinkBtn');
                     if (updateLinkBtn) updateLinkBtn.href = updateUrl;
                     if (updateOverlay) updateOverlay.style.display = 'flex';
-                } else {
-                    const updateOverlay = getElement('updateOverlay');
-                    if (updateOverlay) updateOverlay.style.display = 'none';
+                } else if (updateOverlay) {
+                    updateOverlay.style.display = 'none';
                 }
+
+                // 2) Winterland Snowfall Live Toggle (default ON if not set yet)
+                const snowEnabled = data.snowEffect === undefined ? true : Boolean(data.snowEffect);
+                snowEngine.setEnabled(snowEnabled);
+            } else {
+                snowEngine.setEnabled(true);
             }
         });
     }
@@ -835,7 +1142,41 @@
             return true;
         });
 
-        if (filteredList.length === 0) {
+        // Sort priority: 0 = Joined (Top), 1 = Open (Middle), 2 = Full/Finished (Bottom)
+        // Secondary sort: Match ID (tourneyNum) ke hisaab se
+        const getTournamentMeta = ({ key, data: t }) => {
+            const matchKey = t.id || key;
+            const matchRegs = cachedAllRegs.filter(r => r.matchId === matchKey || r.matchId === key);
+            const joined = matchRegs.length;
+            const totalSlots = parseInt(t.totalSlots) || 48;
+            const isFull = joined >= totalSlots;
+
+            const isJoinedByUser =
+                matchRegs.some(r => r && (r.uid === uid || r.userId === uid)) ||
+                Boolean(t.participants && t.participants[uid]);
+
+            const rawStatus = String(t.status || t.matchStatus || t.state || '').trim().toLowerCase();
+            const isFinished = ['finished', 'finish', 'completed', 'complete', 'ended', 'closed', 'result'].includes(rawStatus);
+
+            let priority = 1; // Open / Available
+            if (isJoinedByUser && !isFinished) {
+                priority = 0; // Joined -> Sab se upar
+            } else if (isFinished || isFull) {
+                priority = 2; // Full ya Finished -> Sab se neeche
+            }
+
+            const tourneyIdNum = parseInt(String(t.tourneyNum || '0').replace(/\D/g, ''), 10) || 0;
+            return { key, data: t, matchKey, joined, totalSlots, isFull, isJoinedByUser, isFinished, priority, tourneyIdNum };
+        };
+
+        const sortedList = filteredList
+            .map(getTournamentMeta)
+            .sort((a, b) => {
+                if (a.priority !== b.priority) return a.priority - b.priority;
+                return a.tourneyIdNum - b.tourneyIdNum; // Match ID (chhoti se badi)
+            });
+
+        if (sortedList.length === 0) {
             homeList.innerHTML = `
             <div style="text-align: center; padding: 38px 20px; background: rgba(22, 22, 48, 0.7); border-radius: 16px; border: 1px dashed rgba(255,255,255,0.12);">
                 <i class="fa-solid fa-trophy" style="font-size: 42px; color: rgba(251, 191, 36, 0.45); margin-bottom: 12px; display: block;"></i>
@@ -846,8 +1187,8 @@
 
         const fragment = document.createDocumentFragment();
 
-        filteredList.forEach(({ key, data: t }) => {
-            let matchPhoto = "https://img.tapimg.com/market/images/154c5520445d4705a6e9a6e114675549.png"; 
+        sortedList.forEach(({ data: t, matchKey, joined, totalSlots, isFull, isJoinedByUser, isFinished }) => {
+            let matchPhoto = "https://img.tapimg.com/market/images/154c5520445d4705a6e9a6e114675549.png";
             let modeType = (t.type || "").toLowerCase();
             let matchTitle = (t.title || "").toLowerCase();
 
@@ -858,19 +1199,6 @@
             } else if (modeType.includes("battle royale") || matchTitle.includes("battle royale") || modeType.includes("battle royal") || matchTitle.includes("battle royal")) {
                 matchPhoto = "https://i.ibb.co/39qtDmLr/IMG-20260501-192201.png";
             }
-
-            const matchKey = t.id || key;
-            const matchRegs = cachedAllRegs.filter(r => r.matchId === matchKey || r.matchId === key);
-            let joined = matchRegs.length;
-            let totalSlots = parseInt(t.totalSlots) || 48;
-            let isFull = joined >= totalSlots;
-
-            const isJoinedByUser =
-                matchRegs.some(r => r && (r.uid === uid || r.userId === uid)) ||
-                Boolean(t.participants && t.participants[uid]);
-
-            const rawStatus = String(t.status || t.matchStatus || t.state || '').trim().toLowerCase();
-            const isFinished = ['finished', 'finish', 'completed', 'complete', 'ended', 'closed', 'result'].includes(rawStatus);
 
             let isPerKillMatch = (t.perKill && t.perKill !== "HIDE" && t.perKill !== "0" && t.perKill !== 0);
             let winPrize = (t.prizeDistribution && t.prizeDistribution.rank1) ? t.prizeDistribution.rank1 : (t.totalPrize || "0");
@@ -947,10 +1275,10 @@
                 <div style="position: absolute; top: 0; left: 0; background: ${badgeBg}; color: ${badgeColor}; font-size: 8px; font-weight: 900; padding: 3px 8px; border-bottom-right-radius: 10px; letter-spacing: 0.4px;">ID: ${t.tourneyNum || '00'}</div>
 
                 <img src="${matchPhoto}" loading="lazy" decoding="async" style="width: 72px; height: 72px; border-radius: 14px; object-fit: cover; margin-top: 6px; flex-shrink: 0; border: 1px solid rgba(255,255,255,0.12);">
-                
+
                 <div style="flex: 1; min-width: 0;">
                     <div class="match-title">${t.title || ''}</div>
-                    
+
                     <div style="display: flex; gap: 6px; margin-bottom: 8px; align-items: center; flex-wrap: wrap;">
                          <span style="color: #94a3b8; font-size: 9.5px; font-weight: 600;">${t.type || 'Solo'}</span>
                          <span style="color: #fbbf24; font-size: 9px;">•</span>
@@ -958,13 +1286,13 @@
                          <span style="color: #fbbf24; font-size: 9px;">•</span>
                          <span style="color: ${slotColor}; font-size: 9.5px; font-weight: 700;">Slots: ${joined}/${totalSlots}</span>
                     </div>
-                    
+
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 7px;">
                         <div>
                             <div style="color: #64748b; font-size: 7.5px; font-weight: 700; text-transform: uppercase;">Entry</div>
                             <div style="color: #fff; font-weight: 800; font-size: 10.5px;">Rs.${t.entryFee}</div>
                         </div>
-                        
+
                         ${isPerKillMatch ? `
                         <div>
                             <div style="color: #64748b; font-size: 7.5px; font-weight: 700; text-transform: uppercase;">Per Kill</div>
@@ -991,7 +1319,7 @@
 
     function renderPageContent(sectionId) {
         const section = getElement(sectionId);
-        if (!section || section.innerHTML.trim() !== '') return; 
+        if (!section || section.innerHTML.trim() !== '') return;
 
         let content = '';
 
@@ -1120,7 +1448,7 @@
             </div>
             <button class="logout-btn" id="logoutBtn">Logout</button>
             `;
-        } 
+        }
         else {
             content = `<div class="text-center p-5"><h2 class="text-white">${sectionId.replace('-section', '').toUpperCase()}</h2><p class="text-secondary">This page is under construction.</p></div>`;
         }
@@ -1221,10 +1549,10 @@
             } else { signOut(auth); }
         });
     }
-    
+
     function detachAllDbListeners() {
         if(dbListeners.userProfile && typeof dbListeners.userProfile === 'function') {
-            dbListeners.userProfile(); 
+            dbListeners.userProfile();
         }
         dbListeners = {};
     }
@@ -1232,7 +1560,7 @@
     async function handleAuthStateChange(user) {
         if (!navigator.onLine) return;
         showLoader(true);
-        detachAllDbListeners(); 
+        detachAllDbListeners();
         currentUser = user;
 
         if (user) {
@@ -1252,10 +1580,10 @@
             }
 
             setupRealtimeListeners(user.uid);
-            updateNotificationBadge(); 
+            updateNotificationBadge();
 
             showSection('home-section');
-            showLoader(false); 
+            showLoader(false);
         } else {
             userProfile = {};
             showLoader(false);
@@ -1277,20 +1605,20 @@
             }
         } catch(e) { console.error("Could not load app settings:", e); }
     }
-    
+
     async function loadPromotions() {
         if (typeof Swiper === 'undefined') return;
         const sliderContainer = getElement('promotionSlider');
         if (!sliderContainer) return;
         const sliderWrapper = sliderContainer.querySelector('.swiper-wrapper');
         if (!sliderWrapper) return;
-        
+
         sliderWrapper.innerHTML = '<div class="swiper-slide"><div class="spinner-border text-light" role="status"></div></div>';
 
         try {
             const promotionsRef = ref(db, 'promotions');
             const snapshot = await get(promotionsRef);
-            sliderWrapper.innerHTML = ''; 
+            sliderWrapper.innerHTML = '';
 
             if (snapshot.exists()) {
                 const promotions = snapshot.val();
@@ -1359,14 +1687,14 @@
             });
         }
     }
-    
+
     function initializeGlobalEventListeners() {
         document.querySelectorAll('.nav-item').forEach(item => {
             item.addEventListener('click', (e) => {
                 const href = item.getAttribute('href');
                 if (href && href !== "#") return;
-                e.preventDefault(); 
-                if (item.dataset.section) showSection(item.dataset.section); 
+                e.preventDefault();
+                if (item.dataset.section) showSection(item.dataset.section);
             });
         });
         getElement('headerBackBtn').addEventListener('click', () => showSection('home-section'));
@@ -1406,7 +1734,7 @@
         appBootstrapped = true;
         showLoader(true);
         initializeGlobalEventListeners();
-        checkAppVersion();
+        checkAppVersionAndWinterland();
         await loadAppSettings();
         onAuthStateChanged(auth, handleAuthStateChange);
     }
@@ -1446,7 +1774,7 @@
     setInterval(() => {
         checkNetworkStatus();
     }, isOfflineShown ? 2500 : 6000);
-    
+
     document.addEventListener('DOMContentLoaded', async () => {
         showLoader(true);
         await checkNetworkStatus();

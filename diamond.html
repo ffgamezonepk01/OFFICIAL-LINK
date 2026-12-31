@@ -32,6 +32,17 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Heavy Winterland Snow Canvas (Non-Blocking) */
+#snowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 900;
+    display: none;
+}
+
 /* TOP NAVIGATION BAR */
 .top-nav {
     display: flex;
@@ -405,6 +416,8 @@ body {
 
 <body>
 
+<canvas id="snowCanvas"></canvas>
+
 <div id="offlineOverlay">
     <div class="offline-box">
         <div class="offline-icon-wrap">
@@ -574,6 +587,129 @@ body {
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
+
+    // --- Heavy Winterland Snowfall (Same as leaderboard.html & wallet.html, Admin settings/snowEffect) ---
+    const snowCanvas = document.getElementById('snowCanvas');
+    const snowCtx = snowCanvas.getContext('2d');
+    let snowActive = false;
+    let snowAnimId = null;
+    let snowflakes = [];
+    let windPhase = 0;
+
+    function resizeSnowCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        snowCanvas.width = Math.floor(window.innerWidth * dpr);
+        snowCanvas.height = Math.floor(window.innerHeight * dpr);
+        snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function createSnowflakes() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const count = Math.min(185, Math.max(115, Math.floor((w * h) / 4200)));
+        snowflakes = [];
+
+        for (let i = 0; i < count; i++) {
+            const layer = i % 3;
+            const r = layer === 0
+                ? Math.random() * 1.4 + 0.8
+                : layer === 1
+                    ? Math.random() * 2.1 + 1.8
+                    : Math.random() * 2.8 + 3.2;
+            const speedY = layer === 0
+                ? Math.random() * 0.7 + 0.55
+                : layer === 1
+                    ? Math.random() * 1.15 + 1.05
+                    : Math.random() * 1.65 + 1.65;
+            const opacity = layer === 0
+                ? Math.random() * 0.35 + 0.25
+                : layer === 1
+                    ? Math.random() * 0.35 + 0.45
+                    : Math.random() * 0.25 + 0.7;
+
+            snowflakes.push({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                r,
+                speedY,
+                swayAmp: layer === 2 ? Math.random() * 1.1 + 0.6 : Math.random() * 0.6 + 0.25,
+                swaySpeed: Math.random() * 0.025 + 0.01,
+                phase: Math.random() * Math.PI * 2,
+                opacity,
+                glow: layer === 2
+            });
+        }
+    }
+
+    function drawSnow() {
+        if (!snowActive) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        snowCtx.clearRect(0, 0, w, h);
+        windPhase += 0.008;
+        const globalWind = Math.sin(windPhase) * 0.45;
+
+        for (let i = 0; i < snowflakes.length; i++) {
+            const f = snowflakes[i];
+            f.phase += f.swaySpeed;
+            f.y += f.speedY;
+            f.x += globalWind + Math.sin(f.phase) * f.swayAmp;
+
+            if (f.y > h + 10) {
+                f.y = -10;
+                f.x = Math.random() * w;
+            }
+            if (f.x > w + 12) f.x = -12;
+            if (f.x < -12) f.x = w + 12;
+
+            snowCtx.beginPath();
+            snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            snowCtx.fillStyle = `rgba(240, 249, 255, ${f.opacity})`;
+            snowCtx.fill();
+
+            if (f.glow) {
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r * 1.65, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(186, 230, 253, ${f.opacity * 0.18})`;
+                snowCtx.fill();
+            }
+        }
+
+        snowAnimId = requestAnimationFrame(drawSnow);
+    }
+
+    function startSnow() {
+        if (snowActive) return;
+        snowActive = true;
+        resizeSnowCanvas();
+        createSnowflakes();
+        snowCanvas.style.display = 'block';
+        drawSnow();
+    }
+
+    function stopSnow() {
+        snowActive = false;
+        if (snowAnimId) {
+            cancelAnimationFrame(snowAnimId);
+            snowAnimId = null;
+        }
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        snowCanvas.style.display = 'none';
+    }
+
+    window.addEventListener('resize', () => {
+        if (snowActive) {
+            resizeSnowCanvas();
+            createSnowflakes();
+        }
+    });
+
+    onValue(ref(db, 'settings/snowEffect'), (snap) => {
+        const isOn = snap.exists() ? Boolean(snap.val()) : true;
+        if (isOn) startSnow();
+        else stopSnow();
+    });
 
     let currentUser = null;
     let isProfileSaved = false;
